@@ -58,7 +58,7 @@ spring:
         - id: identity-service
           uri: ${IDENTITY_SERVICE_URL:http://identity-service:8080}
           predicates:
-            - Path=/api/v1/auth/**,/api/v2/auth/**,/api/v3/auth/**,/api/auth/**
+            - Path=/api/v1/auth/**,/api/v2/auth/**,/api/v3/auth/**,/api/auth/**,/api/privacy/**,/api/kyc/**,/api/v1/privacy/**,/api/v1/kyc/**,/api/users/family-members/**
           filters:
             - name: CircuitBreaker
               args:
@@ -115,7 +115,7 @@ spring:
         - id: finance-service
           uri: ${FINANCE_SERVICE_URL:http://finance-service:8080}
           predicates:
-            - Path=/api/v1/finance/**,/api/v2/finance/**,/api/v3/finance/**,/api/finance/**
+            - Path=/api/v1/finance/**,/api/v2/finance/**,/api/v3/finance/**,/api/finance/**,/api/cfbos/**,/api/v1/cfbos/**
           filters:
             - name: CircuitBreaker
               args:
@@ -172,7 +172,7 @@ spring:
         - id: food-service
           uri: ${FOOD_SERVICE_URL:http://food-service:8080}
           predicates:
-            - Path=/api/v1/food/**,/api/v2/food/**,/api/v3/food/**
+            - Path=/api/v1/food/**,/api/v2/food/**,/api/v3/food/**,/api/food/**,/api/fresh/**,/api/freshkitchen/**,/api/grouporder/**,/api/v1/fresh/**,/api/v1/freshkitchen/**,/api/v1/grouporder/**
           filters:
             - name: CircuitBreaker
               args:
@@ -464,6 +464,386 @@ spring:
                   maxBackoff: 500ms
                   factor: 2
 
+        # ── Home Services ────────────────────────────────────────────
+        - id: home-services
+          uri: ${HOME_SERVICES_URL:http://home-services:8110}
+          predicates:
+            - Path=/api/v1/home-services/**,/api/v2/home-services/**,/api/v3/home-services/**,/api/home-services/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: defaultCircuitBreaker
+                fallbackUri: forward:/fallback/default
+            - name: Retry
+              args:
+                retries: 3
+                methods: GET
+                backoff:
+                  firstBackoff: 100ms
+                  maxBackoff: 500ms
+                  factor: 2
+
+        # ── Learning Service ─────────────────────────────────────────
+        - id: learning-service
+          uri: ${LEARNING_SERVICE_URL:http://learning-service:8109}
+          predicates:
+            - Path=/api/v1/learning/**,/api/v2/learning/**,/api/v3/learning/**,/api/learning/**,/api/v1/academy/**,/api/academy/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: defaultCircuitBreaker
+                fallbackUri: forward:/fallback/default
+            - name: Retry
+              args:
+                retries: 3
+                methods: GET
+                backoff:
+                  firstBackoff: 100ms
+                  maxBackoff: 500ms
+                  factor: 2
+
+        # ── Parking Service (Microservice) ───────────────────────────
+        - id: parking-service
+          uri: ${PARKING_SERVICE_URL:http://parking-service:8100}
+          predicates:
+            - Path=/api/v1/parking/**,/api/v2/parking/**,/api/v3/parking/**,/api/parking/**,/parking/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: defaultCircuitBreaker
+                fallbackUri: forward:/fallback/default
+            - name: Retry
+              args:
+                retries: 3
+                methods: GET
+                backoff:
+                  firstBackoff: 100ms
+                  maxBackoff: 500ms
+                  factor: 2
+
+        # ── Offers Service ───────────────────────────────────────────
+        - id: offers-service
+          uri: ${OFFERS_SERVICE_URL:http://offers-service:8108}
+          predicates:
+            - Path=/api/v1/offers/**,/api/v2/offers/**,/api/v3/offers/**,/api/offers/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: defaultCircuitBreaker
+                fallbackUri: forward:/fallback/default
+            - name: Retry
+              args:
+                retries: 3
+                methods: GET
+                backoff:
+                  firstBackoff: 100ms
+                  maxBackoff: 500ms
+                  factor: 2
+
+        # ── Personal Finance Service ─────────────────────────────────
+        - id: personal-finance-service
+          uri: ${PERSONAL_FINANCE_SERVICE_URL:http://personal-finance-service:8107}
+          predicates:
+            - Path=/api/v1/personal-finance/**,/api/v2/personal-finance/**,/api/v3/personal-finance/**,/api/personal-finance/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: defaultCircuitBreaker
+                fallbackUri: forward:/fallback/default
+            - name: Retry
+              args:
+                retries: 2
+                methods: GET
+                backoff:
+                  firstBackoff: 200ms
+                  maxBackoff: 1000ms
+                  factor: 2
+
+        # ── Professional Network Service ─────────────────────────────
+        - id: professional-network-service
+          uri: ${PROFESSIONAL_NETWORK_SERVICE_URL:http://professional-network-service:8091}
+          predicates:
+            - Path=/api/v1/professional-network/**,/api/v2/professional-network/**,/api/v3/professional-network/**,/api/professional-network/**,/api/v1/network/**,/api/network/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: defaultCircuitBreaker
+                fallbackUri: forward:/fallback/default
+            - name: Retry
+              args:
+                retries: 3
+                methods: GET
+                backoff:
+                  firstBackoff: 100ms
+                  maxBackoff: 500ms
+                  factor: 2
+
+        # ── Group Marketplace Service ────────────────────────────────
+        - id: group-marketplace-service
+          uri: ${GROUP_MARKETPLACE_SERVICE_URL:http://group-marketplace-service:8105}
+          predicates:
+            - Path=/api/v1/group-marketplace/**,/api/v2/group-marketplace/**,/api/v3/group-marketplace/**,/api/group-marketplace/**,/api/v1/group-buying/**,/api/group-buying/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: defaultCircuitBreaker
+                fallbackUri: forward:/fallback/default
+            - name: Retry
+              args:
+                retries: 3
+                methods: GET
+                backoff:
+                  firstBackoff: 100ms
+                  maxBackoff: 500ms
+                  factor: 2
+
+        # ── Safety Network Service ───────────────────────────────────
+        - id: safety-network-service
+          uri: ${SAFETY_NETWORK_SERVICE_URL:http://safety-network-service:8106}
+          predicates:
+            - Path=/api/v1/safety/**,/api/v2/safety/**,/api/v3/safety/**,/api/safety/**,/api/v1/safety-network/**,/api/safety-network/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: defaultCircuitBreaker
+                fallbackUri: forward:/fallback/default
+            - name: Retry
+              args:
+                retries: 3
+                methods: GET
+                backoff:
+                  firstBackoff: 100ms
+                  maxBackoff: 500ms
+                  factor: 2
+
+        # ── Graph / Social Graph Service ─────────────────────────────
+        - id: graph-service-new
+          uri: ${GRAPH_SERVICE_URL:http://graph-service:8099}
+          predicates:
+            - Path=/api/v1/graph/**,/api/v2/graph/**,/api/v3/graph/**,/api/graph/**,/community-graph/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: defaultCircuitBreaker
+                fallbackUri: forward:/fallback/default
+            - name: Retry
+              args:
+                retries: 3
+                methods: GET
+                backoff:
+                  firstBackoff: 100ms
+                  maxBackoff: 500ms
+                  factor: 2
+
+        # ── Health Service ───────────────────────────────────────────
+        - id: health-service
+          uri: ${HEALTH_SERVICE_URL:http://health-service:8101}
+          predicates:
+            - Path=/api/v1/health/**,/api/v2/health/**,/api/v3/health/**,/api/health/**,/api/v1/wellness/**,/api/wellness/**,/api/healthguard/**,/api/healthcare/**,/api/v1/healthguard/**,/api/v1/healthcare/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: defaultCircuitBreaker
+                fallbackUri: forward:/fallback/default
+            - name: Retry
+              args:
+                retries: 3
+                methods: GET
+                backoff:
+                  firstBackoff: 100ms
+                  maxBackoff: 500ms
+                  factor: 2
+
+        # ── Feedback Service ─────────────────────────────────────────
+        - id: feedback-service
+          uri: ${FEEDBACK_SERVICE_URL:http://feedback-service:8102}
+          predicates:
+            - Path=/api/v1/feedback/**,/api/v2/feedback/**,/api/v3/feedback/**,/api/feedback/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: defaultCircuitBreaker
+                fallbackUri: forward:/fallback/default
+            - name: Retry
+              args:
+                retries: 3
+                methods: GET
+                backoff:
+                  firstBackoff: 100ms
+                  maxBackoff: 500ms
+                  factor: 2
+
+        # ── Resource Booking Service ─────────────────────────────────
+        - id: resource-booking-service
+          uri: ${RESOURCE_BOOKING_SERVICE_URL:http://resource-booking-service:8089}
+          predicates:
+            - Path=/api/v1/resource-booking/**,/api/v2/resource-booking/**,/api/v3/resource-booking/**,/api/resource-booking/**,/api/v1/resources/**,/api/resources/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: defaultCircuitBreaker
+                fallbackUri: forward:/fallback/default
+            - name: Retry
+              args:
+                retries: 3
+                methods: GET
+                backoff:
+                  firstBackoff: 100ms
+                  maxBackoff: 500ms
+                  factor: 2
+
+        # ── Services Platform (Home Services Ops) ────────────────────
+        - id: services-platform-service
+          uri: ${SERVICES_PLATFORM_SERVICE_URL:http://services-platform-service:8104}
+          predicates:
+            - Path=/api/v1/services-platform/**,/api/v2/services-platform/**,/api/v3/services-platform/**,/api/services-platform/**,/api/v1/home-ops/**,/api/home-ops/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: defaultCircuitBreaker
+                fallbackUri: forward:/fallback/default
+            - name: Retry
+              args:
+                retries: 3
+                methods: GET
+                backoff:
+                  firstBackoff: 100ms
+                  maxBackoff: 500ms
+                  factor: 2
+
+        # ── Governance Service ───────────────────────────────────────
+        - id: governance-service
+          uri: ${GOVERNANCE_SERVICE_URL:http://governance-service:8103}
+          predicates:
+            - Path=/api/v1/governance/**,/api/v2/governance/**,/api/v3/governance/**,/api/governance/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: defaultCircuitBreaker
+                fallbackUri: forward:/fallback/default
+            - name: Retry
+              args:
+                retries: 3
+                methods: GET
+                backoff:
+                  firstBackoff: 100ms
+                  maxBackoff: 500ms
+                  factor: 2
+
+        # ── Wallet Service ───────────────────────────────────────────
+        - id: wallet-service
+          uri: ${WALLET_SERVICE_URL:http://wallet-service:8094}
+          predicates:
+            - Path=/api/v1/wallet/**,/api/v2/wallet/**,/api/v3/wallet/**,/api/wallet/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: defaultCircuitBreaker
+                fallbackUri: forward:/fallback/default
+            - name: Retry
+              args:
+                retries: 2
+                methods: GET
+                backoff:
+                  firstBackoff: 200ms
+                  maxBackoff: 1000ms
+                  factor: 2
+
+        # ── Emergency Service ────────────────────────────────────────
+        - id: emergency-service
+          uri: ${EMERGENCY_SERVICE_URL:http://emergency-service:8095}
+          predicates:
+            - Path=/api/v1/emergency/**,/api/v2/emergency/**,/api/v3/emergency/**,/api/emergency/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: defaultCircuitBreaker
+                fallbackUri: forward:/fallback/default
+            - name: Retry
+              args:
+                retries: 2
+                methods: GET
+                backoff:
+                  firstBackoff: 100ms
+                  maxBackoff: 500ms
+                  factor: 2
+
+        # ── Helpdesk Service ─────────────────────────────────────────
+        - id: helpdesk-service
+          uri: ${HELPDESK_SERVICE_URL:http://helpdesk-service:8098}
+          predicates:
+            - Path=/api/v1/helpdesk/**,/api/v2/helpdesk/**,/api/v3/helpdesk/**,/api/helpdesk/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: defaultCircuitBreaker
+                fallbackUri: forward:/fallback/default
+            - name: Retry
+              args:
+                retries: 3
+                methods: GET
+                backoff:
+                  firstBackoff: 100ms
+                  maxBackoff: 500ms
+                  factor: 2
+
+        # ── Vendor Service ───────────────────────────────────────────
+        - id: vendor-service
+          uri: ${VENDOR_SERVICE_URL:http://vendor-service:8090}
+          predicates:
+            - Path=/api/v1/vendor/**,/api/v2/vendor/**,/api/v3/vendor/**,/api/vendor/**,/api/v1/vendors/**,/api/vendors/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: defaultCircuitBreaker
+                fallbackUri: forward:/fallback/default
+            - name: Retry
+              args:
+                retries: 3
+                methods: GET
+                backoff:
+                  firstBackoff: 100ms
+                  maxBackoff: 500ms
+                  factor: 2
+
+        # ── Social Service ───────────────────────────────────────────
+        - id: social-service
+          uri: ${SOCIAL_SERVICE_URL:http://social-service:8092}
+          predicates:
+            - Path=/api/v1/social/**,/api/v2/social/**,/api/v3/social/**,/api/social/**,/api/v1/forum/**,/api/forum/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: defaultCircuitBreaker
+                fallbackUri: forward:/fallback/default
+            - name: Retry
+              args:
+                retries: 3
+                methods: GET
+                backoff:
+                  firstBackoff: 100ms
+                  maxBackoff: 500ms
+                  factor: 2
+
+        # ── Media Service ────────────────────────────────────────────
+        - id: media-service
+          uri: ${MEDIA_SERVICE_URL:http://media-service:8084}
+          predicates:
+            - Path=/api/v1/media/**,/api/v2/media/**,/api/v3/media/**,/api/media/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: defaultCircuitBreaker
+                fallbackUri: forward:/fallback/default
+            - name: Retry
+              args:
+                retries: 2
+                methods: GET
+                backoff:
+                  firstBackoff: 100ms
+                  maxBackoff: 500ms
+                  factor: 2
+
         # ── AI Service ───────────────────────────────────────────────
         - id: ai-service
           uri: ${AI_SERVICE_URL:http://ai-service:8080}
@@ -482,6 +862,7 @@ spring:
                   firstBackoff: 500ms
                   maxBackoff: 2000ms
                   factor: 2
+
 
 # ── JWT Configuration ──────────────────────────────────────────────────
 gateway:
