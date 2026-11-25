@@ -451,7 +451,11 @@ public class RouteRegistry {
                         "Automated toxicity and profanity filter",
                         "Moderator takedown action logging"
                 ))
-                .supportedControllerPaths(List.of("/api/v1/social/**", "/api/social/**"))
+                .supportedControllerPaths(List.of(
+                        "/api/v1/social/**", "/api/social/**",
+                        "/api/v1/notices/**", "/api/notices/**",
+                        "/api/v1/kitty-party/**", "/api/kitty-party/**"
+                ))
                 .active(true)
                 .build());
 

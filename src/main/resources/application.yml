@@ -810,7 +810,7 @@ spring:
         - id: social-service
           uri: ${SOCIAL_SERVICE_URL:http://social-service:8092}
           predicates:
-            - Path=/api/v1/social/**,/api/v2/social/**,/api/v3/social/**,/api/social/**,/api/v1/forum/**,/api/forum/**
+            - Path=/api/v1/social/**,/api/v2/social/**,/api/v3/social/**,/api/social/**,/api/v1/forum/**,/api/forum/**,/api/v1/notices/**,/api/notices/**,/api/v1/kitty-party/**,/api/kitty-party/**
           filters:
             - name: CircuitBreaker
               args:
