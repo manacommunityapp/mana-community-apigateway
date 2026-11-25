@@ -545,7 +545,13 @@ public class RouteRegistry {
                         "Community shuttle bus timetable tracking",
                         "QR boarding ticket validation"
                 ))
-                .supportedControllerPaths(List.of("/api/v1/travel/**", "/api/travel/**", "/api/v1/trips/**", "/api/trips/**"))
+                .supportedControllerPaths(List.of(
+                        "/api/v1/travel/**", "/api/travel/**",
+                        "/api/v1/trips/**", "/api/trips/**",
+                        "/api/v1/mobility/**", "/api/mobility/**",
+                        "/api/v1/vehicles/**", "/api/vehicles/**",
+                        "/api/v1/resident/vehicles/**", "/api/resident/vehicles/**"
+                ))
                 .active(true)
                 .build());
 
@@ -788,7 +794,9 @@ public class RouteRegistry {
                         .primaryEntities(List.of("trips", "carpool_routes", "shuttle_schedules", "boarding_tickets")).build())
                 .internalDependencies(List.of("payment-service", "notification-service"))
                 .externalDependencies(List.of("Google Maps API", "Redis", "Kafka"))
-                .gatewayRouteIds(List.of("travel-service")).pathPatterns(List.of("/api/v1/travel/**"))
+                .gatewayRouteIds(List.of("travel-service")).pathPatterns(List.of(
+                        "/api/v1/travel/**", "/api/v1/trips/**", "/api/v1/mobility/**", "/api/v1/vehicles/**", "/api/v1/resident/vehicles/**"
+                ))
                 .healthEndpoint("/actuator/health").active(true).build());
 
         addInventory(ServiceInventoryEntry.builder()

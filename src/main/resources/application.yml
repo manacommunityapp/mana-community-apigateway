@@ -282,11 +282,11 @@ spring:
                   maxBackoff: 500ms
                   factor: 2
 
-        # ── Travel / Trips Service ───────────────────────────────────
+        # ── Travel / Mobility / Vehicles Service ─────────────────────
         - id: travel-service
-          uri: ${TRAVEL_SERVICE_URL:http://travel-service:8080}
+          uri: ${TRAVEL_SERVICE_URL:http://localhost:8097}
           predicates:
-            - Path=/api/v1/travel/**,/api/v2/travel/**,/api/v3/travel/**,/api/v1/trips/**,/api/v2/trips/**,/api/v3/trips/**
+            - Path=/api/v1/travel/**,/api/v2/travel/**,/api/v3/travel/**,/api/travel/**,/api/v1/trips/**,/api/v2/trips/**,/api/v3/trips/**,/api/trips/**,/api/v1/mobility/**,/api/mobility/**,/api/v1/vehicles/**,/api/vehicles/**,/api/v1/resident/vehicles/**,/api/resident/vehicles/**
           filters:
             - name: CircuitBreaker
               args:
@@ -300,17 +300,6 @@ spring:
                   firstBackoff: 100ms
                   maxBackoff: 500ms
                   factor: 2
-
-        # ── Legacy Trips (Monolith fallback) ─────────────────────────
-        - id: trips-legacy
-          uri: ${MONOLITH_SERVICE_URL:http://monolith-service:8080}
-          predicates:
-            - Path=/api/trips/**
-          filters:
-            - name: CircuitBreaker
-              args:
-                name: defaultCircuitBreaker
-                fallbackUri: forward:/fallback/default
 
         # ── Parking Service (Monolith) ───────────────────────────────
         - id: parking-monolith

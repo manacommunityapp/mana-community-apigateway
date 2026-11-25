@@ -65,7 +65,7 @@ public final class RouteConstants {
     public static final String WALLET_PATH = "/api/v*/wallet/**,/api/wallet/**";
     public static final String EMERGENCY_PATH = "/api/v*/emergency/**,/api/emergency/**";
     public static final String GROUP_MARKETPLACE_PATH = "/api/v*/group-marketplace/**,/api/group-marketplace/**";
-    public static final String TRAVEL_PATH = "/api/v*/travel/**,/api/travel/**,/api/v*/trips/**,/api/trips/**";
+    public static final String TRAVEL_PATH = "/api/v*/travel/**,/api/travel/**,/api/v*/trips/**,/api/trips/**,/api/v*/mobility/**,/api/mobility/**,/api/v*/vehicles/**,/api/vehicles/**,/api/v*/resident/vehicles/**,/api/resident/vehicles/**";
     public static final String HELPDESK_PATH = "/api/v*/helpdesk/**,/api/helpdesk/**";
     public static final String GRAPH_PATH = "/api/v*/graph/**,/api/graph/**,/community-graph/**";
     public static final String FEEDBACK_PATH = "/api/v*/feedback/**,/api/feedback/**";
