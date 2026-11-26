@@ -38,6 +38,7 @@ public final class RouteConstants {
     public static final String GOVERNANCE_SERVICE = "governance-service";
     public static final String HEALTH_SERVICE = "health-service";
     public static final String HOME_SERVICES_SERVICE = "home-services";
+    public static final String PARKING_SERVICE = "parking-service";
 
     public static final String AUTH_PATH = "/api/v*/auth/**";
     public static final String RESIDENT_PATH = "/api/v*/resident/**";
@@ -73,4 +74,5 @@ public final class RouteConstants {
     public static final String GOVERNANCE_PATH = "/api/v*/governance/**,/api/governance/**";
     public static final String HEALTH_PATH = "/api/v*/health/**,/api/health/**";
     public static final String HOME_SERVICES_PATH = "/api/v*/home-services/**,/api/home-services/**,/api/v*/insta-help/**,/api/insta-help/**,/api/staff/**,/api/v*/staff/**,/pets/**,/api/v*/pets/**,/api/pets/**";
+    public static final String PARKING_PATH = "/api/v*/parking/**,/api/parking/**,/parking/**";
 }

@@ -301,9 +301,9 @@ spring:
                   maxBackoff: 500ms
                   factor: 2
 
-        # ── Parking Service (Monolith) ───────────────────────────────
-        - id: parking-monolith
-          uri: ${MONOLITH_SERVICE_URL:http://monolith-service:8080}
+        # ── Parking Service ──────────────────────────────────────────
+        - id: parking-service
+          uri: ${PARKING_SERVICE_URL:http://parking-service:8100}
           predicates:
             - Path=/api/parking/**,/parking/**,/api/v1/parking/**,/api/v2/parking/**,/api/v3/parking/**
           filters:
