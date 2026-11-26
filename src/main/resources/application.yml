@@ -628,7 +628,7 @@ spring:
         - id: health-service
           uri: ${HEALTH_SERVICE_URL:http://health-service:8101}
           predicates:
-            - Path=/api/v1/health/**,/api/v2/health/**,/api/v3/health/**,/api/health/**,/api/v1/wellness/**,/api/wellness/**,/api/healthguard/**,/api/healthcare/**,/api/v1/healthguard/**,/api/v1/healthcare/**
+            - Path=/api/v1/health/**,/api/v2/health/**,/api/v3/health/**,/api/health/**,/api/v1/wellness/**,/api/wellness/**,/api/v1/wellness-basket/**,/api/wellness-basket/**,/api/healthguard/**,/api/healthcare/**,/api/v1/healthguard/**,/api/v1/healthcare/**
           filters:
             - name: CircuitBreaker
               args:
@@ -933,6 +933,25 @@ spring:
           uri: ${IOT_SERVICE_URL:http://iot-service:8117}
           predicates:
             - Path=/api/v1/iot/**,/api/v2/iot/**,/api/v3/iot/**,/api/iot/**,/api/v1/devices/**,/api/devices/**,/api/api/v1/iot/meters/**,/iot/meters/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: defaultCircuitBreaker
+                fallbackUri: forward:/fallback/default
+            - name: Retry
+              args:
+                retries: 3
+                methods: GET
+                backoff:
+                  firstBackoff: 100ms
+                  maxBackoff: 500ms
+                  factor: 2
+
+        # ── CPOS Service (Community Property Operating System) ────────
+        - id: cpos-service
+          uri: 
+          predicates:
+            - Path=/api/v1/cpos/**,/api/v2/cpos/**,/api/cpos/**,/api/api/v1/cpos/**
           filters:
             - name: CircuitBreaker
               args:
