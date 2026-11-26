@@ -909,6 +909,44 @@ spring:
                   maxBackoff: 500ms
                   factor: 2
 
+        # ── Operations Service (Middle Office & Control Operations) ───
+        - id: operations-service
+          uri: ${OPERATIONS_SERVICE_URL:http://operations-service:8116}
+          predicates:
+            - Path=/api/v1/operations/**,/api/v2/operations/**,/api/operations/**,/api/v1/mw/**,/api/v2/mw/**,/api/mw/**,/api/community/ops/**,/api/community/*/ops/**,/api/community-manager/**,/api/v1/communityops/**,/api/communityops/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: defaultCircuitBreaker
+                fallbackUri: forward:/fallback/default
+            - name: Retry
+              args:
+                retries: 3
+                methods: GET
+                backoff:
+                  firstBackoff: 100ms
+                  maxBackoff: 500ms
+                  factor: 2
+
+        # ── IoT Service (Mesh Telemetry, Smart Meters & Smart Devices) ──
+        - id: iot-service
+          uri: ${IOT_SERVICE_URL:http://iot-service:8117}
+          predicates:
+            - Path=/api/v1/iot/**,/api/v2/iot/**,/api/v3/iot/**,/api/iot/**,/api/v1/devices/**,/api/devices/**,/api/api/v1/iot/meters/**,/iot/meters/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: defaultCircuitBreaker
+                fallbackUri: forward:/fallback/default
+            - name: Retry
+              args:
+                retries: 3
+                methods: GET
+                backoff:
+                  firstBackoff: 100ms
+                  maxBackoff: 500ms
+                  factor: 2
+
 
 # ── JWT Configuration ──────────────────────────────────────────────────
 gateway:
