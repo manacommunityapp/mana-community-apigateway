@@ -852,6 +852,63 @@ spring:
                   maxBackoff: 2000ms
                   factor: 2
 
+        # ── HRM Service ────────────────────────────────────────────────
+        - id: hrm-service
+          uri: ${HRM_SERVICE_URL:http://hrm-service:8113}
+          predicates:
+            - Path=/api/v1/hr/**,/api/v2/hr/**,/api/v3/hr/**,/api/hr/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: defaultCircuitBreaker
+                fallbackUri: forward:/fallback/default
+            - name: Retry
+              args:
+                retries: 3
+                methods: GET
+                backoff:
+                  firstBackoff: 100ms
+                  maxBackoff: 500ms
+                  factor: 2
+
+        # ── Staff Service ──────────────────────────────────────────────
+        - id: staff-service
+          uri: ${STAFF_SERVICE_URL:http://staff-service:8114}
+          predicates:
+            - Path=/api/v1/staff/**,/api/v2/staff/**,/api/v3/staff/**,/api/staff/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: defaultCircuitBreaker
+                fallbackUri: forward:/fallback/default
+            - name: Retry
+              args:
+                retries: 3
+                methods: GET
+                backoff:
+                  firstBackoff: 100ms
+                  maxBackoff: 500ms
+                  factor: 2
+
+        # ── Insurance Service ──────────────────────────────────────────
+        - id: insurance-service
+          uri: ${INSURANCE_SERVICE_URL:http://insurance-service:8115}
+          predicates:
+            - Path=/api/v1/insurance/**,/api/v2/insurance/**,/api/v3/insurance/**,/api/insurance/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: defaultCircuitBreaker
+                fallbackUri: forward:/fallback/default
+            - name: Retry
+              args:
+                retries: 3
+                methods: GET
+                backoff:
+                  firstBackoff: 100ms
+                  maxBackoff: 500ms
+                  factor: 2
+
 
 # ── JWT Configuration ──────────────────────────────────────────────────
 gateway:
@@ -884,6 +941,8 @@ gateway:
       - /api/v*/payment/webhooks/**
       - /api/v*/payments/webhooks/**
       - /api/payments/webhooks/**
+      - /api/v*/insurance/webhooks/**
+      - /api/insurance/webhooks/**
       - /api/v*/notifications/webhooks/**
       - /api/notifications/webhooks/**
       - /actuator/health
