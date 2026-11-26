@@ -52,7 +52,7 @@ public final class RouteConstants {
     public static final String SECURITY_PATH = "/api/v*/security/**";
     public static final String VISITOR_PATH = "/api/v*/visitor/**,/api/v*/visitors/**,/api/visitors/**";
     public static final String BOOKING_PATH = "/api/v*/booking/**,/api/v*/resource-booking/**,/api/resource-booking/**";
-    public static final String NOTIFICATION_PATH = "/api/v*/notification/**,/api/v*/notifications/**,/api/notifications/**";
+    public static final String NOTIFICATION_PATH = "/api/v*/notification/**,/api/v*/notifications/**,/api/notifications/**,/api/v*/otp/phone/**,/api/v*/sms/**,/api/sms/**,/api/v*/me/notification-preferences/**,/api/v*/me/sms-preferences/**,/api/sms/preferences/me/**";
     public static final String WORKFLOW_PATH = "/api/v*/workflow/**";
     public static final String DOCUMENT_PATH = "/api/v*/document/**";
     public static final String SEARCH_PATH = "/api/v*/search/**";

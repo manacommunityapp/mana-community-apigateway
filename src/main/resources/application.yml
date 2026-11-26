@@ -343,7 +343,7 @@ spring:
         - id: notification-service
           uri: ${NOTIFICATION_SERVICE_URL:http://notification-service:8080}
           predicates:
-            - Path=/api/v1/notification/**,/api/v2/notification/**,/api/v3/notification/**,/api/v1/notifications/**,/api/v2/notifications/**,/api/v3/notifications/**,/api/notifications/**
+            - Path=/api/v1/notification/**,/api/v2/notification/**,/api/v3/notification/**,/api/v1/notifications/**,/api/v2/notifications/**,/api/v3/notifications/**,/api/notifications/**,/api/v1/otp/phone/**,/api/v*/sms/**,/api/sms/**,/api/v*/me/notification-preferences/**,/api/v*/me/sms-preferences/**,/api/sms/preferences/me/**
           filters:
             - name: CircuitBreaker
               args:
