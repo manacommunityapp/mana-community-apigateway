@@ -119,6 +119,31 @@ class JwtTokenProviderTest {
         assertThat(providerWithAud.validateToken(correctAudToken)).isTrue();
     }
 
+    @Test
+    void utf8CommonSecretAndUidRoleAliasesWork() {
+        String utf8Secret = "my-super-secret-key-that-is-at-least-32-chars-long-123";
+        JwtProperties props = new JwtProperties();
+        props.setSecret(utf8Secret);
+        props.setIssuer("mana-community");
+        JwtTokenProvider provider = new JwtTokenProvider(props);
+
+        String token = Jwts.builder()
+                .issuer("mana-community")
+                .subject("member@mana.test")
+                .claim("uid", 42L)
+                .claim("role", "ADMIN")
+                .claim("communityId", 9L)
+                .issuedAt(new Date())
+                .expiration(new Date(System.currentTimeMillis() + 60000))
+                .signWith(Keys.hmacShaKeyFor(utf8Secret.getBytes(java.nio.charset.StandardCharsets.UTF_8)))
+                .compact();
+
+        assertThat(provider.validateToken(token)).isTrue();
+        assertThat(provider.getUserId(token)).isEqualTo("42");
+        assertThat(provider.getRoles(token)).containsExactly("ADMIN");
+        assertThat(provider.getCommunityId(token)).isEqualTo("9");
+    }
+
     private String buildToken(Map<String, Object> claims, long validityMs) {
         return buildTokenWithIssuerAndAudience(claims, "mana-community", null, validityMs);
     }

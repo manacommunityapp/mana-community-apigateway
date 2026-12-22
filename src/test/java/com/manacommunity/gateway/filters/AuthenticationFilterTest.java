@@ -115,4 +115,39 @@ class AuthenticationFilterTest {
         assertThat((String) exchange.getAttribute(GatewayConstants.COMMUNITY_ID_ATTR)).isEqualTo("comm-1");
         assertThat((String) exchange.getAttribute(GatewayConstants.USER_ID_ATTR)).isEqualTo("user-1");
     }
+
+    @Test
+    @DisplayName("Cookie-authenticated portal mutation validates XSRF token and forwards portal tracing attribute")
+    void filter_cookieAuthAndCsrf_works() {
+        String token = "cookie-valid-token";
+        when(jwtTokenProvider.validateToken(token)).thenReturn(true);
+        when(jwtTokenProvider.getUserId(token)).thenReturn("55");
+        when(jwtTokenProvider.getCommunityId(token)).thenReturn("7");
+        when(jwtTokenProvider.getRoles(token)).thenReturn(List.of("RESIDENT"));
+
+        MockServerHttpRequest badCsrfReq = MockServerHttpRequest.post("/api/v1/finance/pay")
+                .cookie(new org.springframework.http.HttpCookie("access_token", token))
+                .cookie(new org.springframework.http.HttpCookie("XSRF-TOKEN", "csrf-123"))
+                .build();
+        MockServerWebExchange badExchange = MockServerWebExchange.from(badCsrfReq);
+        authenticationFilter.filter(badExchange, ex -> Mono.empty()).block();
+        assertThat(badExchange.getResponse().getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+
+        MockServerHttpRequest goodCsrfReq = MockServerHttpRequest.post("/api/v1/finance/pay")
+                .cookie(new org.springframework.http.HttpCookie("access_token", token))
+                .cookie(new org.springframework.http.HttpCookie("XSRF-TOKEN", "csrf-123"))
+                .header("X-XSRF-TOKEN", "csrf-123")
+                .header("X-Mana-Portal", "resident-portal")
+                .build();
+        MockServerWebExchange goodExchange = MockServerWebExchange.from(goodCsrfReq);
+        boolean[] called = new boolean[]{false};
+        authenticationFilter.filter(goodExchange, ex -> {
+            called[0] = true;
+            return Mono.empty();
+        }).block();
+
+        assertThat(called[0]).isTrue();
+        assertThat((String) goodExchange.getAttribute(GatewayConstants.PORTAL_ATTR)).isEqualTo("resident-portal");
+        assertThat((String) goodExchange.getAttribute(GatewayConstants.ACCESS_TOKEN_ATTR)).isEqualTo(token);
+    }
 }

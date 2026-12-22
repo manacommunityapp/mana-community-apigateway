@@ -187,25 +187,6 @@ spring:
                   maxBackoff: 500ms
                   factor: 2
 
-        # ── Healthcare Service ───────────────────────────────────────
-        - id: healthcare-service
-          uri: ${HEALTHCARE_SERVICE_URL:http://healthcare-service:8080}
-          predicates:
-            - Path=/api/v1/healthcare/**,/api/v2/healthcare/**,/api/v3/healthcare/**
-          filters:
-            - name: CircuitBreaker
-              args:
-                name: defaultCircuitBreaker
-                fallbackUri: forward:/fallback/default
-            - name: Retry
-              args:
-                retries: 3
-                methods: GET
-                backoff:
-                  firstBackoff: 100ms
-                  maxBackoff: 500ms
-                  factor: 2
-
         # ── Sports Service ───────────────────────────────────────────
         - id: sports-service
           uri: ${SPORTS_SERVICE_URL:http://sports-service:8080}
@@ -396,25 +377,6 @@ spring:
                   maxBackoff: 500ms
                   factor: 2
 
-        # ── Community Graph / Discover Service ───────────────────────
-        - id: graph-service
-          uri: ${GRAPH_SERVICE_URL:http://graph-service:8080}
-          predicates:
-            - Path=/community-graph/**,/api/graph/**,/api/v1/graph/**,/api/v2/graph/**,/api/v3/graph/**
-          filters:
-            - name: CircuitBreaker
-              args:
-                name: defaultCircuitBreaker
-                fallbackUri: forward:/fallback/default
-            - name: Retry
-              args:
-                retries: 3
-                methods: GET
-                backoff:
-                  firstBackoff: 100ms
-                  maxBackoff: 500ms
-                  factor: 2
-
         # ── Search Service ───────────────────────────────────────────
         - id: search-service
           uri: ${SEARCH_SERVICE_URL:http://search-service:8080}
@@ -477,25 +439,6 @@ spring:
           uri: ${LEARNING_SERVICE_URL:http://learning-service:8109}
           predicates:
             - Path=/api/v1/learning/**,/api/v2/learning/**,/api/v3/learning/**,/api/learning/**,/api/v1/academy/**,/api/academy/**
-          filters:
-            - name: CircuitBreaker
-              args:
-                name: defaultCircuitBreaker
-                fallbackUri: forward:/fallback/default
-            - name: Retry
-              args:
-                retries: 3
-                methods: GET
-                backoff:
-                  firstBackoff: 100ms
-                  maxBackoff: 500ms
-                  factor: 2
-
-        # ── Parking Service (Microservice) ───────────────────────────
-        - id: parking-service
-          uri: ${PARKING_SERVICE_URL:http://parking-service:8100}
-          predicates:
-            - Path=/api/v1/parking/**,/api/v2/parking/**,/api/v3/parking/**,/api/parking/**,/parking/**
           filters:
             - name: CircuitBreaker
               args:
@@ -606,7 +549,7 @@ spring:
                   factor: 2
 
         # ── Graph / Social Graph Service ─────────────────────────────
-        - id: graph-service-new
+        - id: graph-service
           uri: ${GRAPH_SERVICE_URL:http://graph-service:8099}
           predicates:
             - Path=/api/v1/graph/**,/api/v2/graph/**,/api/v3/graph/**,/api/graph/**,/community-graph/**
@@ -624,11 +567,11 @@ spring:
                   maxBackoff: 500ms
                   factor: 2
 
-        # ── Health Service ───────────────────────────────────────────
+        # ── Health & Healthcare Service ───────────────────────────────
         - id: health-service
           uri: ${HEALTH_SERVICE_URL:http://health-service:8101}
           predicates:
-            - Path=/api/v1/health/**,/api/v2/health/**,/api/v3/health/**,/api/health/**,/api/v1/wellness/**,/api/wellness/**,/api/v1/wellness-basket/**,/api/wellness-basket/**,/api/healthguard/**,/api/healthcare/**,/api/v1/healthguard/**,/api/v1/healthcare/**
+            - Path=/api/v1/health/**,/api/v2/health/**,/api/v3/health/**,/api/health/**,/api/v1/wellness/**,/api/wellness/**,/api/v1/wellness-basket/**,/api/wellness-basket/**,/api/healthguard/**,/api/healthcare/**,/api/v1/healthguard/**,/api/v1/healthcare/**,/api/v2/healthcare/**,/api/v3/healthcare/**
           filters:
             - name: CircuitBreaker
               args:
@@ -949,7 +892,7 @@ spring:
 
         # ── CPOS Service (Community Property Operating System) ────────
         - id: cpos-service
-          uri: 
+          uri: ${CPOS_SERVICE_URL:http://cpos-service:8118}
           predicates:
             - Path=/api/v1/cpos/**,/api/v2/cpos/**,/api/cpos/**,/api/api/v1/cpos/**
           filters:

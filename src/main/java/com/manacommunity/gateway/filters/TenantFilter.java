@@ -53,19 +53,36 @@ public class TenantFilter implements GlobalFilter, Ordered {
 
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
+        String userId = exchange.getAttribute(GatewayConstants.USER_ID_ATTR);
         String jwtCommunityId = exchange.getAttribute(GatewayConstants.COMMUNITY_ID_ATTR);
         String headerCommunityId = exchange.getRequest().getHeaders().getFirst(HeaderConstants.X_COMMUNITY_ID);
+        String jwtOrgId = exchange.getAttribute(GatewayConstants.ORGANIZATION_ID_ATTR);
+        String headerOrgId = exchange.getRequest().getHeaders().getFirst(HeaderConstants.X_ORGANIZATION_ID);
         List<String> roles = exchange.getAttribute(GatewayConstants.ROLES_ATTR);
         boolean isSuperAdmin = roles != null && roles.stream().anyMatch(r -> r.equalsIgnoreCase("SUPER_ADMIN") || r.equalsIgnoreCase("ROLE_SUPER_ADMIN"));
 
-        // Cross-community validation: if a JWT is bound to a community and client attempts to spoof a different X-Community-Id
-        if (jwtCommunityId != null && !jwtCommunityId.isBlank()
-                && headerCommunityId != null && !headerCommunityId.isBlank()
-                && !isSuperAdmin
-                && !jwtCommunityId.trim().equalsIgnoreCase(headerCommunityId.trim())) {
-            log.warn("Cross-community access violation: token community [{}] does not match requested header [{}] for user [{}]",
-                    jwtCommunityId, headerCommunityId, exchange.getAttribute(GatewayConstants.USER_ID_ATTR));
-            return writeErrorResponse(exchange, HttpStatus.FORBIDDEN, "Cross-community access denied: token not authorized for requested community");
+        // Cross-community validation: non-super-admin callers cannot supply a conflicting or ungranted X-Community-Id
+        if (!isSuperAdmin && headerCommunityId != null && !headerCommunityId.isBlank()) {
+            if (jwtCommunityId != null && !jwtCommunityId.isBlank()) {
+                if (!jwtCommunityId.trim().equalsIgnoreCase(headerCommunityId.trim())) {
+                    log.warn("Cross-community access violation: token community [{}] does not match requested header [{}] for user [{}]",
+                            jwtCommunityId, headerCommunityId, userId);
+                    return writeErrorResponse(exchange, HttpStatus.FORBIDDEN, "Cross-community access denied: token not authorized for requested community");
+                }
+            } else if (userId != null && !userId.isBlank()) {
+                log.warn("Cross-community access violation: token has no communityId claim for requested header [{}] (user [{}])",
+                        headerCommunityId, userId);
+                return writeErrorResponse(exchange, HttpStatus.FORBIDDEN, "Cross-community access denied: token has no community claim for requested community");
+            }
+        }
+
+        // Cross-organization validation: non-super-admin callers cannot override a JWT-bound organizationId
+        if (!isSuperAdmin && jwtOrgId != null && !jwtOrgId.isBlank()
+                && headerOrgId != null && !headerOrgId.isBlank()
+                && !jwtOrgId.trim().equalsIgnoreCase(headerOrgId.trim())) {
+            log.warn("Cross-organization access violation: token org [{}] does not match requested header [{}] for user [{}]",
+                    jwtOrgId, headerOrgId, userId);
+            return writeErrorResponse(exchange, HttpStatus.FORBIDDEN, "Cross-organization access denied: token not authorized for requested organization");
         }
 
         String organizationId = tenantResolver.resolveOrganizationId(exchange);

@@ -27,10 +27,25 @@ public class JwtTokenProvider {
 
     private SecretKey getSigningKey() {
         if (signingKey == null) {
-            byte[] keyBytes = Decoders.BASE64.decode(jwtProperties.getSecret());
+            byte[] keyBytes = decodeSecretBytes(jwtProperties.getSecret());
             signingKey = Keys.hmacShaKeyFor(keyBytes);
         }
         return signingKey;
+    }
+
+    private byte[] decodeSecretBytes(String secret) {
+        if (secret == null) {
+            throw new IllegalArgumentException("JWT secret must not be null");
+        }
+        try {
+            byte[] decoded = Decoders.BASE64.decode(secret);
+            if (decoded.length >= 32) {
+                return decoded;
+            }
+        } catch (RuntimeException ignored) {
+            // Fall back to raw UTF-8 secret (matches mana-community-common JwtKeyStore)
+        }
+        return secret.getBytes(java.nio.charset.StandardCharsets.UTF_8);
     }
 
     /**
@@ -80,17 +95,28 @@ public class JwtTokenProvider {
     }
 
     /**
-     * Extracts the userId claim from the token.
+     * Extracts the userId claim from the token (checking "userId", then "uid", then numeric "sub").
      */
     public String getUserId(String token) {
-        return getStringClaim(token, "userId");
+        String userId = getStringClaim(token, "userId");
+        if (userId == null || userId.isBlank()) {
+            userId = getStringClaim(token, "uid");
+        }
+        if ((userId == null || userId.isBlank())) {
+            String sub = getStringClaim(token, "sub");
+            if (sub != null && sub.matches("\\d+")) {
+                userId = sub;
+            }
+        }
+        return userId;
     }
 
     /**
-     * Extracts the username claim from the token.
+     * Extracts the username claim from the token (checking "username", then "sub").
      */
     public String getUsername(String token) {
-        return getStringClaim(token, "username");
+        String username = getStringClaim(token, "username");
+        return (username == null || username.isBlank()) ? getStringClaim(token, "sub") : username;
     }
 
     /**
@@ -126,15 +152,22 @@ public class JwtTokenProvider {
     }
 
     /**
-     * Extracts the roles claim from the token as a list.
+     * Extracts the roles claim from the token as a list (supports both "roles" list and single "role" claim).
      */
     @SuppressWarnings("unchecked")
     public List<String> getRoles(String token) {
         try {
             Claims claims = getAllClaims(token);
             Object roles = claims.get("roles");
-            if (roles instanceof List<?>) {
-                return (List<String>) roles;
+            if (roles instanceof List<?> list) {
+                return list.stream()
+                        .filter(java.util.Objects::nonNull)
+                        .map(Object::toString)
+                        .toList();
+            }
+            Object singleRole = claims.get("role");
+            if (singleRole != null && !singleRole.toString().isBlank()) {
+                return List.of(singleRole.toString());
             }
             return Collections.emptyList();
         } catch (Exception e) {

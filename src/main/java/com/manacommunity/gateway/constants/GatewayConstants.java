@@ -18,6 +18,8 @@ public final class GatewayConstants {
     public static final String SESSION_ID_ATTR = "sessionId";
     public static final String CORRELATION_ID_ATTR = "correlationId";
     public static final String REQUEST_ID_ATTR = "requestId";
+    public static final String PORTAL_ATTR = "manaPortal";
+    public static final String ACCESS_TOKEN_ATTR = "verifiedAccessToken";
     public static final String REQUEST_START_TIME_ATTR = "requestStartTime";
     public static final String API_KEY_ATTR = "apiKey";
 
