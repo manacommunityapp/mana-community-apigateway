@@ -61,15 +61,15 @@ class AuthorizationFilterTest {
     }
 
     @Test
-    void filter_whenUnauthenticated_shouldProceedWithoutPolicyEvaluation() {
+    void filter_whenUnauthenticated_shouldFailClosedWith401Unauthorized() {
         MockServerHttpRequest request = MockServerHttpRequest.get("/api/v1/resident/list").build();
         MockServerWebExchange exchange = MockServerWebExchange.from(request);
-        when(chain.filter(exchange)).thenReturn(Mono.empty());
 
         StepVerifier.create(authorizationFilter.filter(exchange, chain))
                 .verifyComplete();
 
-        verify(chain).filter(exchange);
+        verifyNoInteractions(chain);
+        assertThat(exchange.getResponse().getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
     }
 
     @Test

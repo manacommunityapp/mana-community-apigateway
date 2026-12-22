@@ -39,6 +39,25 @@ public class HeaderValidationFilter implements GlobalFilter, Ordered {
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
     private static final String INTERNAL_HEADER_PREFIX = "X-Internal-";
 
+    /**
+     * Headers populated exclusively by the Gateway from verified JWT claims.
+     * Any client-supplied values are stripped before AuthenticationFilter runs.
+     * (X-Community-Id and X-Organization-Id are validated against JWT claims in TenantFilter.)
+     */
+    private static final Set<String> RESERVED_GATEWAY_HEADERS = Set.of(
+            "x-user-id",
+            "x-username",
+            "x-user-roles",
+            "x-roles",
+            "x-user-permissions",
+            "x-user-email",
+            "x-user-mobile",
+            "x-device-id",
+            "x-session-id",
+            "x-tenant-id",
+            "x-tenant-code"
+    );
+
     private static final Set<HttpMethod> METHODS_REQUIRING_CONTENT_TYPE = Set.of(
             HttpMethod.POST, HttpMethod.PUT, HttpMethod.PATCH
     );
@@ -82,17 +101,18 @@ public class HeaderValidationFilter implements GlobalFilter, Ordered {
             }
         }
 
-        // Strip X-Internal-* headers to prevent external header injection
-        List<String> internalHeaders = request.getHeaders().keySet().stream()
-                .filter(header -> header.startsWith(INTERNAL_HEADER_PREFIX))
+        // Strip X-Internal-* and reserved gateway identity/tenant headers to prevent external spoofing
+        List<String> reservedHeaders = request.getHeaders().keySet().stream()
+                .filter(header -> header.startsWith(INTERNAL_HEADER_PREFIX)
+                        || RESERVED_GATEWAY_HEADERS.contains(header.toLowerCase()))
                 .toList();
 
-        if (!internalHeaders.isEmpty()) {
-            log.warn("Stripping {} reserved internal header(s) from request to {}",
-                    internalHeaders.size(), request.getURI().getPath());
+        if (!reservedHeaders.isEmpty()) {
+            log.warn("Stripping {} reserved header(s) from request to {}",
+                    reservedHeaders.size(), request.getURI().getPath());
 
             ServerHttpRequest.Builder requestBuilder = request.mutate();
-            for (String header : internalHeaders) {
+            for (String header : reservedHeaders) {
                 requestBuilder.headers(h -> h.remove(header));
             }
 

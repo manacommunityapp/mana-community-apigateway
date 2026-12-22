@@ -108,7 +108,7 @@ spring:
         - id: health-service
           uri: http://localhost:8101
           predicates:
-            - Path=/api/v1/health/**,/api/v2/health/**,/api/v3/health/**,/api/health/**
+            - Path=/api/v1/health/**,/api/v2/health/**,/api/v3/health/**,/api/health/**,/api/v1/wellness/**,/api/wellness/**,/api/v1/wellness-basket/**,/api/wellness-basket/**,/api/healthguard/**,/api/healthcare/**,/api/v1/healthguard/**,/api/v1/healthcare/**,/api/v2/healthcare/**,/api/v3/healthcare/**
 
         - id: feedback-service
           uri: http://localhost:8102
@@ -123,12 +123,47 @@ spring:
         - id: services-platform-service
           uri: http://localhost:8104
           predicates:
-            - Path=/api/v1/services/**,/api/v2/services/**,/api/v3/services/**,/api/services/**,/api/services-platform/**
+            - Path=/api/v1/services/**,/api/v2/services/**,/api/v3/services/**,/api/services/**,/api/v1/services-platform/**,/api/v2/services-platform/**,/api/v3/services-platform/**,/api/services-platform/**,/api/v1/home-ops/**,/api/home-ops/**
 
         - id: group-marketplace-service
           uri: http://localhost:8105
           predicates:
             - Path=/api/v1/group-marketplace/**,/api/v2/group-marketplace/**,/api/v3/group-marketplace/**,/api/group-marketplace/**
+
+        - id: safety-network-service
+          uri: http://localhost:8106
+          predicates:
+            - Path=/api/v1/safety/**,/api/v2/safety/**,/api/v3/safety/**,/api/safety/**,/api/v1/safety-network/**,/api/safety-network/**
+
+        - id: hrm-service
+          uri: http://localhost:8113
+          predicates:
+            - Path=/api/v1/hr/**,/api/v2/hr/**,/api/v3/hr/**,/api/hr/**
+
+        - id: staff-service
+          uri: http://localhost:8114
+          predicates:
+            - Path=/api/v1/staff/**,/api/v2/staff/**,/api/v3/staff/**,/api/staff/**
+
+        - id: insurance-service
+          uri: http://localhost:8115
+          predicates:
+            - Path=/api/v1/insurance/**,/api/v2/insurance/**,/api/v3/insurance/**,/api/insurance/**
+
+        - id: operations-service
+          uri: http://localhost:8116
+          predicates:
+            - Path=/api/v1/operations/**,/api/v2/operations/**,/api/operations/**,/api/v1/mw/**,/api/v2/mw/**,/api/mw/**,/api/community/ops/**,/api/community/*/ops/**,/api/community-manager/**,/api/v1/communityops/**,/api/communityops/**
+
+        - id: iot-service
+          uri: http://localhost:8117
+          predicates:
+            - Path=/api/v1/iot/**,/api/v2/iot/**,/api/v3/iot/**,/api/iot/**,/api/v1/devices/**,/api/devices/**
+
+        - id: cpos-service
+          uri: http://localhost:8118
+          predicates:
+            - Path=/api/v1/cpos/**,/api/v2/cpos/**,/api/cpos/**
 
 gateway:
   rate-limit:

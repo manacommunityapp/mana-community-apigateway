@@ -89,4 +89,19 @@ class TenantFilterTest {
 
         assertThat(chainCalled[0]).isTrue();
     }
+
+    @Test
+    @DisplayName("Non-super-admin without communityId claim in JWT cannot supply X-Community-Id header")
+    void filter_missingJwtCommunity_withRequestedHeader_returnsForbidden() {
+        MockServerHttpRequest request = MockServerHttpRequest.get("/api/v1/finance/ledger")
+                .header(HeaderConstants.X_COMMUNITY_ID, "comm-200")
+                .build();
+        MockServerWebExchange exchange = MockServerWebExchange.from(request);
+        exchange.getAttributes().put(GatewayConstants.USER_ID_ATTR, "user-no-comm");
+        exchange.getAttributes().put(GatewayConstants.ROLES_ATTR, List.of("RESIDENT"));
+
+        tenantFilter.filter(exchange, ex -> Mono.empty()).block();
+
+        assertThat(exchange.getResponse().getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+    }
 }

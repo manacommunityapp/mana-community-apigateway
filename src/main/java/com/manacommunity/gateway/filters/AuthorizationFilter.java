@@ -70,11 +70,12 @@ public class AuthorizationFilter implements GlobalFilter, Ordered {
             return chain.filter(exchange);
         }
 
-        // Check if user has been authenticated (attributes set by AuthenticationFilter)
+        // Fail closed if user has not been authenticated on a non-public route
         String userId = exchange.getAttribute(GatewayConstants.USER_ID_ATTR);
-        if (userId == null) {
-            log.warn("Authorization check skipped: no authenticated user for path [{}]", requestPath);
-            return chain.filter(exchange);
+        if (userId == null || userId.isBlank()) {
+            log.warn("Access denied: no authenticated user for non-public path [{}]", requestPath);
+            return writeErrorResponse(exchange, HttpStatus.UNAUTHORIZED,
+                    "Authentication is required to access this resource");
         }
 
         // Dynamically evaluate authorization policy based on route metadata or path mappings

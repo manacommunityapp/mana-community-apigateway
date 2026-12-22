@@ -58,22 +58,40 @@ public class AuthenticationFilter implements GlobalFilter, Ordered {
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
         String requestPath = exchange.getRequest().getURI().getPath();
 
+        String portal = exchange.getRequest().getHeaders().getFirst(HeaderConstants.X_MANA_PORTAL);
+        if (portal != null && !portal.isBlank()) {
+            exchange.getAttributes().put(GatewayConstants.PORTAL_ATTR, portal.trim());
+            MDC.put("portal", portal.trim());
+        }
+
         // Skip authentication for public paths
         if (isPublicPath(requestPath)) {
             log.debug("Public path accessed: {}", requestPath);
             return chain.filter(exchange);
         }
 
-        // Extract the Authorization header
+        // Extract JWT from Authorization header OR HttpOnly portal cookie
+        boolean fromCookie = false;
+        String token = null;
         String authHeader = exchange.getRequest().getHeaders().getFirst(HeaderConstants.AUTHORIZATION);
+        if (authHeader != null && authHeader.startsWith(HeaderConstants.BEARER_PREFIX)) {
+            token = authHeader.substring(HeaderConstants.BEARER_PREFIX.length());
+        } else {
+            token = extractTokenFromCookies(exchange);
+            fromCookie = (token != null);
+        }
 
-        if (authHeader == null || !authHeader.startsWith(HeaderConstants.BEARER_PREFIX)) {
-            log.warn("Missing or invalid Authorization header for path: {}", requestPath);
+        if (token == null || token.isBlank()) {
+            log.warn("Missing or invalid Authorization header/cookie for path: {}", requestPath);
             return writeErrorResponse(exchange, HttpStatus.UNAUTHORIZED,
                     "Missing or invalid Authorization header");
         }
 
-        String token = authHeader.substring(HeaderConstants.BEARER_PREFIX.length());
+        if (fromCookie && isMutatingMethod(exchange) && !isCsrfValid(exchange)) {
+            log.warn("CSRF validation failed for cookie-authenticated mutation: {}", requestPath);
+            return writeErrorResponse(exchange, HttpStatus.FORBIDDEN,
+                    "Missing or invalid X-XSRF-TOKEN header");
+        }
 
         // Validate the token
         if (!jwtTokenProvider.validateToken(token)) {
@@ -81,6 +99,8 @@ public class AuthenticationFilter implements GlobalFilter, Ordered {
             return writeErrorResponse(exchange, HttpStatus.UNAUTHORIZED,
                     "Invalid or expired authentication token");
         }
+
+        exchange.getAttributes().put(GatewayConstants.ACCESS_TOKEN_ATTR, token);
 
         // Extract claims and populate exchange attributes
         try {
@@ -156,6 +176,36 @@ public class AuthenticationFilter implements GlobalFilter, Ordered {
         if (value != null) {
             exchange.getAttributes().put(key, value);
         }
+    }
+
+    private String extractTokenFromCookies(ServerWebExchange exchange) {
+        var cookies = exchange.getRequest().getCookies();
+        for (String cookieName : List.of("mana_access_token", "access_token", "ACCESS_TOKEN", "jwt")) {
+            var cookie = cookies.getFirst(cookieName);
+            if (cookie != null && !cookie.getValue().isBlank()) {
+                return cookie.getValue();
+            }
+        }
+        return null;
+    }
+
+    private boolean isMutatingMethod(ServerWebExchange exchange) {
+        var method = exchange.getRequest().getMethod();
+        return method == org.springframework.http.HttpMethod.POST
+                || method == org.springframework.http.HttpMethod.PUT
+                || method == org.springframework.http.HttpMethod.PATCH
+                || method == org.springframework.http.HttpMethod.DELETE;
+    }
+
+    private boolean isCsrfValid(ServerWebExchange exchange) {
+        var xsrfCookie = exchange.getRequest().getCookies().getFirst("XSRF-TOKEN");
+        if (xsrfCookie == null || xsrfCookie.getValue().isBlank()) {
+            return true;
+        }
+        String xsrfHeader = exchange.getRequest().getHeaders().getFirst("X-XSRF-TOKEN");
+        return xsrfHeader != null && java.security.MessageDigest.isEqual(
+                xsrfCookie.getValue().getBytes(StandardCharsets.UTF_8),
+                xsrfHeader.getBytes(StandardCharsets.UTF_8));
     }
 
     private boolean isPublicPath(String requestPath) {

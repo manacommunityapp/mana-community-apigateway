@@ -64,11 +64,13 @@ public class RequestTransformationFilter implements GlobalFilter, Ordered {
         addHeaderIfPresent(requestBuilder, HeaderConstants.X_SESSION_ID,
                 exchange.getAttribute(GatewayConstants.SESSION_ID_ATTR));
 
-        // Correlation and request tracing headers
+        // Correlation, portal tracing, and request tracing headers
         addHeaderIfPresent(requestBuilder, HeaderConstants.X_CORRELATION_ID,
                 exchange.getAttribute(GatewayConstants.CORRELATION_ID_ATTR));
         addHeaderIfPresent(requestBuilder, HeaderConstants.X_REQUEST_ID,
                 exchange.getAttribute(GatewayConstants.REQUEST_ID_ATTR));
+        addHeaderIfPresent(requestBuilder, HeaderConstants.X_MANA_PORTAL,
+                exchange.getAttribute(GatewayConstants.PORTAL_ATTR));
 
         // Tenant headers
         addHeaderIfPresent(requestBuilder, HeaderConstants.X_TENANT_ID,
@@ -85,8 +87,11 @@ public class RequestTransformationFilter implements GlobalFilter, Ordered {
             requestBuilder.header(HeaderConstants.X_REAL_IP, clientIp);
         }
 
-        // Remove the Authorization header (zero-trust: downstream validates via internal headers)
-        requestBuilder.headers(headers -> headers.remove(HeaderConstants.AUTHORIZATION));
+        // Propagate the gateway-verified Bearer token downstream (supporting cookie-authenticated portals)
+        String verifiedToken = exchange.getAttribute(GatewayConstants.ACCESS_TOKEN_ATTR);
+        if (verifiedToken != null && !verifiedToken.isBlank()) {
+            requestBuilder.header(HeaderConstants.AUTHORIZATION, HeaderConstants.BEARER_PREFIX + verifiedToken);
+        }
 
         ServerHttpRequest transformedRequest = requestBuilder.build();
         ServerWebExchange transformedExchange = exchange.mutate().request(transformedRequest).build();
