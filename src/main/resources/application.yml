@@ -379,9 +379,9 @@ spring:
 
         # ── Search Service ───────────────────────────────────────────
         - id: search-service
-          uri: ${SEARCH_SERVICE_URL:http://search-service:8080}
+          uri: ${SEARCH_SERVICE_URL:http://search-service:8119}
           predicates:
-            - Path=/api/v1/search/**,/api/v2/search/**,/api/v3/search/**
+            - Path=/api/v1/search/**,/api/v2/search/**,/api/v3/search/**,/api/search/**
           filters:
             - name: CircuitBreaker
               args:
@@ -945,6 +945,9 @@ gateway:
       - /api/insurance/webhooks/**
       - /api/v*/notifications/webhooks/**
       - /api/notifications/webhooks/**
+      - /api/v*/mw/jobs
+      - /api/v*/mw/pool/browse
+      - /api/v*/mw/passport/{userId:[0-9]+}
       - /actuator/health
       - /actuator/info
       - /actuator/prometheus
@@ -984,6 +987,11 @@ gateway:
       "/api/v*/finance/payment/**": "20,60"
       "/api/v*/search/**": "100,60"
       "/api/v*/ai/**": "50,60"
+      "/api/v*/mw/jobs": "10,60"
+      "/api/v*/mw/pool/browse": "10,60"
+      "/api/v*/mw/passport/*": "10,60"
+      "/api/v*/mw/jobs/listings/*/apply": "5,60"
+      "/api/v*/mw/pool/listings/*/apply": "5,60"
 
 # ── Resilience4j ───────────────────────────────────────────────────────
 resilience4j:

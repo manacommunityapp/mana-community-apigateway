@@ -165,6 +165,11 @@ spring:
           predicates:
             - Path=/api/v1/cpos/**,/api/v2/cpos/**,/api/cpos/**
 
+        - id: search-service
+          uri: http://localhost:8119
+          predicates:
+            - Path=/api/v1/search/**,/api/v2/search/**,/api/v3/search/**,/api/search/**
+
 gateway:
   rate-limit:
     enabled: false
