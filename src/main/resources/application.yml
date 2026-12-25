@@ -567,6 +567,25 @@ spring:
                   maxBackoff: 500ms
                   factor: 2
 
+        # ── Health Intelligence & Core Health Records (served by core-service) ──
+        - id: health-intelligence-core
+          uri: ${HEALTH_INTELLIGENCE_URL:${CORE_SERVICE_URL:http://core-service:8081}}
+          predicates:
+            - Path=/api/health/intelligence/**,/api/v1/health/intelligence/**,/api/health/records/**,/api/health/patients/**,/api/health/care-journeys/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: defaultCircuitBreaker
+                fallbackUri: forward:/fallback/default
+            - name: Retry
+              args:
+                retries: 2
+                methods: GET
+                backoff:
+                  firstBackoff: 100ms
+                  maxBackoff: 500ms
+                  factor: 2
+
         # ── Health & Healthcare Service ───────────────────────────────
         - id: health-service
           uri: ${HEALTH_SERVICE_URL:http://health-service:8101}

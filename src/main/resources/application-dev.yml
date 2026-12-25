@@ -110,6 +110,11 @@ spring:
           predicates:
             - Path=/api/v1/graph/**,/api/v2/graph/**,/api/v3/graph/**,/api/graph/**,/community-graph/**
 
+        - id: health-intelligence-core
+          uri: ${CORE_SERVICE_URL:http://localhost:8081}
+          predicates:
+            - Path=/api/health/intelligence/**,/api/v1/health/intelligence/**,/api/health/records/**,/api/health/patients/**,/api/health/care-journeys/**
+
         - id: health-service
           uri: http://localhost:8101
           predicates:
