@@ -172,7 +172,7 @@ spring:
         - id: food-service
           uri: ${FOOD_SERVICE_URL:http://food-service:8080}
           predicates:
-            - Path=/api/v1/food/**,/api/v2/food/**,/api/v3/food/**,/api/food/**,/api/fresh/**,/api/freshkitchen/**,/api/grouporder/**,/api/v1/fresh/**,/api/v1/freshkitchen/**,/api/v1/grouporder/**
+            - Path=/api/v1/food/**,/api/v2/food/**,/api/v3/food/**,/api/food/**,/api/fresh/**,/api/freshkitchen/**,/api/fresh-kitchen/**,/api/daily-basket/**,/api/grouporder/**,/api/v1/fresh/**,/api/v1/freshkitchen/**,/api/v1/fresh-kitchen/**,/api/v1/daily-basket/**,/api/v1/grouporder/**,/api/v1/vendor/production-capacity/**,/api/v1/vendor/production-manifest/**,/api/v1/vendor/batches/**,/api/vendor/production-capacity/**,/api/vendor/production-manifest/**,/api/vendor/batches/**
           filters:
             - name: CircuitBreaker
               args:
