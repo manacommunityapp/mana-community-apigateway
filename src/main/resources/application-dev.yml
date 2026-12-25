@@ -160,6 +160,11 @@ spring:
           predicates:
             - Path=/api/v1/iot/**,/api/v2/iot/**,/api/v3/iot/**,/api/iot/**,/api/v1/devices/**,/api/devices/**
 
+        - id: cpos-crm-core-service
+          uri: ${CORE_SERVICE_URL:http://localhost:8081}
+          predicates:
+            - Path=/api/v1/cpos/crm/**,/api/cpos/leases/**,/api/cpos/properties/mine,/api/cpos/nocs,/api/cpos/nocs/**,/api/cpos/finance,/api/cpos/documents,/api/cpos/ai-insights,/api/cpos/units,/api/cpos/towers/summary,/api/cpos/tenants/kyc,/api/cpos/tenants/kyc/**
+
         - id: cpos-service
           uri: http://localhost:8118
           predicates:
