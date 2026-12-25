@@ -73,6 +73,6 @@ public final class RouteConstants {
     public static final String FEEDBACK_PATH = "/api/v*/feedback/**,/api/feedback/**";
     public static final String GOVERNANCE_PATH = "/api/v*/governance/**,/api/governance/**";
     public static final String HEALTH_PATH = "/api/v*/health/**,/api/health/**";
-    public static final String HOME_SERVICES_PATH = "/api/v*/home-services/**,/api/home-services/**,/api/v*/insta-help/**,/api/insta-help/**,/api/staff/**,/api/v*/staff/**,/pets/**,/api/v*/pets/**,/api/pets/**";
+    public static final String HOME_SERVICES_PATH = "/api/v*/home-services/**,/api/home-services/**,/api/v*/insta-help/**,/api/insta-help/**,/api/staff/household/**,/api/staff/attendance/**,/api/staff/tasks/**,/pets/**,/api/v*/pets/**,/api/pets/**";
     public static final String PARKING_PATH = "/api/v*/parking/**,/api/parking/**,/parking/**";
 }

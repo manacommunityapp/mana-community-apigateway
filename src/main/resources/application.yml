@@ -419,7 +419,7 @@ spring:
         - id: home-services
           uri: ${HOME_SERVICES_URL:http://home-services:8110}
           predicates:
-            - Path=/api/v1/home-services/**,/api/v2/home-services/**,/api/v3/home-services/**,/api/home-services/**,/api/v1/insta-help/**,/api/insta-help/**,/api/staff/**,/api/v1/staff/**,/pets/**,/api/v1/pets/**,/api/pets/**
+            - Path=/api/v1/home-services/**,/api/v2/home-services/**,/api/v3/home-services/**,/api/home-services/**,/api/v1/insta-help/**,/api/insta-help/**,/api/staff/household/**,/api/staff/attendance/**,/api/staff/tasks/**,/pets/**,/api/v1/pets/**,/api/pets/**
           filters:
             - name: CircuitBreaker
               args:
