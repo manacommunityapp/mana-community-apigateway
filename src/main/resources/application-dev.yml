@@ -23,7 +23,7 @@ spring:
         - id: sports-service
           uri: http://localhost:8082
           predicates:
-            - Path=/api/v1/sports/**,/api/v2/sports/**,/api/v3/sports/**,/api/sports/**,/api/v1/tournaments/**,/api/tournaments/**,/api/v1/auction/**,/api/auction/**
+            - Path=/api/v1/sports/**,/api/v2/sports/**,/api/v3/sports/**,/api/sports/**,/api/v1/tournaments/**,/api/tournaments/**,/api/v1/auction/**,/api/auction/**,/api/v1/sports-ops/**,/api/sports-ops/**
 
         - id: media-service
           uri: http://localhost:8084
@@ -68,7 +68,7 @@ spring:
         - id: social-service
           uri: http://localhost:8092
           predicates:
-            - Path=/api/v1/social/**,/api/v2/social/**,/api/v3/social/**,/api/social/**
+            - Path=/api/v1/social/**,/api/v2/social/**,/api/v3/social/**,/api/social/**,/api/v1/forum/**,/api/forum/**,/api/v1/notices/**,/api/notices/**,/api/v1/kitty-party/**,/api/kitty-party/**
 
         - id: notification-service
           uri: http://localhost:8093
@@ -93,7 +93,12 @@ spring:
         - id: travel-service
           uri: http://localhost:8097
           predicates:
-            - Path=/api/v1/travel/**,/api/v2/travel/**,/api/v3/travel/**,/api/travel/**,/api/v1/trips/**,/api/trips/**
+            - Path=/api/v1/travel/**,/api/v2/travel/**,/api/v3/travel/**,/api/travel/**,/api/v1/trips/**,/api/v2/trips/**,/api/v3/trips/**,/api/trips/**,/api/v1/mobility/**,/api/mobility/**,/api/v1/vehicles/**,/api/vehicles/**,/api/v1/resident/vehicles/**,/api/resident/vehicles/**,/api/v1/commute/**,/api/commute/**,/api/v1/movies/**,/api/v1/experiences/**,/api/v1/flights/**
+
+        - id: parking-service
+          uri: http://localhost:8100
+          predicates:
+            - Path=/api/parking/**,/parking/**,/api/v1/parking/**,/api/v2/parking/**,/api/v3/parking/**
 
         - id: helpdesk-service
           uri: http://localhost:8098
@@ -128,12 +133,32 @@ spring:
         - id: group-marketplace-service
           uri: http://localhost:8105
           predicates:
-            - Path=/api/v1/group-marketplace/**,/api/v2/group-marketplace/**,/api/v3/group-marketplace/**,/api/group-marketplace/**
+            - Path=/api/v1/group-marketplace/**,/api/v2/group-marketplace/**,/api/v3/group-marketplace/**,/api/group-marketplace/**,/api/v1/group-buying/**,/api/group-buying/**
 
         - id: safety-network-service
           uri: http://localhost:8106
           predicates:
             - Path=/api/v1/safety/**,/api/v2/safety/**,/api/v3/safety/**,/api/safety/**,/api/v1/safety-network/**,/api/safety-network/**
+
+        - id: personal-finance-service
+          uri: http://localhost:8107
+          predicates:
+            - Path=/api/v1/personal-finance/**,/api/v2/personal-finance/**,/api/v3/personal-finance/**,/api/personal-finance/**,/api/v1/fd/**,/api/v1/gold/**,/api/v1/mf/**,/api/v1/loans/**,/api/v1/recharge/**,/api/khata/**
+
+        - id: offers-service
+          uri: http://localhost:8108
+          predicates:
+            - Path=/api/v1/offers/**,/api/v2/offers/**,/api/v3/offers/**,/api/offers/**
+
+        - id: learning-service
+          uri: http://localhost:8109
+          predicates:
+            - Path=/api/v1/learning/**,/api/v2/learning/**,/api/v3/learning/**,/api/learning/**,/api/v1/academy/**,/api/academy/**
+
+        - id: home-services
+          uri: http://localhost:8110
+          predicates:
+            - Path=/api/v1/home-services/**,/api/v2/home-services/**,/api/v3/home-services/**,/api/home-services/**,/api/v1/insta-help/**,/api/insta-help/**,/api/staff/household/**,/api/staff/attendance/**,/api/staff/tasks/**,/pets/**,/api/v1/pets/**,/api/pets/**
 
         - id: hrm-service
           uri: http://localhost:8113
@@ -174,6 +199,26 @@ spring:
           uri: http://localhost:8119
           predicates:
             - Path=/api/v1/search/**,/api/v2/search/**,/api/v3/search/**,/api/search/**
+
+        - id: ai-service
+          uri: ${AI_SERVICE_URL:http://localhost:8090}
+          predicates:
+            - Path=/api/v1/ai/**,/api/v2/ai/**,/api/v3/ai/**
+
+        - id: vision-service
+          uri: ${VISION_SERVICE_URL:http://localhost:8089}
+          predicates:
+            - Path=/api/v1/vision/**,/api/v1/turnstile/**
+
+        - id: anpr-service
+          uri: ${ANPR_SERVICE_URL:http://localhost:8001}
+          predicates:
+            - Path=/api/v1/anpr/**
+
+        - id: core-monolith-domains
+          uri: ${CORE_SERVICE_URL:http://localhost:8081}
+          predicates:
+            - Path=/api/education/**,/api/v1/education/**,/api/school-bus/**,/api/v1/school-bus/**,/api/tenancy/**,/api/v1/tenancy/**,/api/builder-handover/**,/api/v1/builder-handover/**,/api/clubhouse/**,/api/v1/clubhouse/**,/api/asset-audit/**,/api/v1/asset-audit/**,/api/projects/**,/api/v1/projects/**,/api/procurement/**,/api/v1/procurement/**,/api/adtech/**,/api/v1/adtech/**,/api/v1/access/**,/api/cctv/**,/api/v1/cctv/**,/api/calendar/**,/api/v1/calendar/**,/api/fit-profile/**,/api/v1/fit-profile/**
 
 gateway:
   rate-limit:

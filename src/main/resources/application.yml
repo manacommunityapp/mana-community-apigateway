@@ -56,7 +56,7 @@ spring:
       routes:
         # ── Identity / Auth Service ──────────────────────────────────
         - id: identity-service
-          uri: ${IDENTITY_SERVICE_URL:http://identity-service:8080}
+          uri: ${IDENTITY_SERVICE_URL:http://identity-service:8083}
           predicates:
             - Path=/api/v1/auth/**,/api/v2/auth/**,/api/v3/auth/**,/api/auth/**,/api/privacy/**,/api/kyc/**,/api/v1/privacy/**,/api/v1/kyc/**,/api/users/family-members/**
           filters:
@@ -75,7 +75,7 @@ spring:
 
         # ── Resident Service ─────────────────────────────────────────
         - id: resident-service
-          uri: ${RESIDENT_SERVICE_URL:http://resident-service:8080}
+          uri: ${RESIDENT_SERVICE_URL:${CORE_SERVICE_URL:http://core-service:8081}}
           predicates:
             - Path=/api/v1/resident/**,/api/v2/resident/**,/api/v3/resident/**
           filters:
@@ -94,7 +94,7 @@ spring:
 
         # ── Property Service ─────────────────────────────────────────
         - id: property-service
-          uri: ${PROPERTY_SERVICE_URL:http://property-service:8080}
+          uri: ${PROPERTY_SERVICE_URL:${CORE_SERVICE_URL:http://core-service:8081}}
           predicates:
             - Path=/api/v1/property/**,/api/v2/property/**,/api/v3/property/**
           filters:
@@ -113,7 +113,7 @@ spring:
 
         # ── Finance Service ──────────────────────────────────────────
         - id: finance-service
-          uri: ${FINANCE_SERVICE_URL:http://finance-service:8080}
+          uri: ${FINANCE_SERVICE_URL:http://finance-service:8086}
           predicates:
             - Path=/api/v1/finance/**,/api/v2/finance/**,/api/v3/finance/**,/api/finance/**,/api/cfbos/**,/api/v1/cfbos/**
           filters:
@@ -132,7 +132,7 @@ spring:
 
         # ── Payment Service ──────────────────────────────────────────
         - id: payment-service
-          uri: ${PAYMENT_SERVICE_URL:http://payment-service:8080}
+          uri: ${PAYMENT_SERVICE_URL:http://payment-service:8087}
           predicates:
             - Path=/api/v1/payment/**,/api/v1/payments/**,/api/v2/payments/**,/api/v3/payments/**,/api/payments/**
           filters:
@@ -151,7 +151,7 @@ spring:
 
         # ── Marketplace Service ──────────────────────────────────────
         - id: marketplace-service
-          uri: ${MARKETPLACE_SERVICE_URL:http://marketplace-service:8080}
+          uri: ${MARKETPLACE_SERVICE_URL:http://marketplace-service:8085}
           predicates:
             - Path=/api/v1/marketplace/**,/api/v2/marketplace/**,/api/v3/marketplace/**,/api/marketplace/**
           filters:
@@ -170,7 +170,7 @@ spring:
 
         # ── Food Service ─────────────────────────────────────────────
         - id: food-service
-          uri: ${FOOD_SERVICE_URL:http://food-service:8080}
+          uri: ${FOOD_SERVICE_URL:http://food-service:8088}
           predicates:
             - Path=/api/v1/food/**,/api/v2/food/**,/api/v3/food/**,/api/food/**,/api/fresh/**,/api/freshkitchen/**,/api/fresh-kitchen/**,/api/daily-basket/**,/api/grouporder/**,/api/v1/fresh/**,/api/v1/freshkitchen/**,/api/v1/fresh-kitchen/**,/api/v1/daily-basket/**,/api/v1/grouporder/**,/api/v1/vendor/production-capacity/**,/api/v1/vendor/production-manifest/**,/api/v1/vendor/batches/**,/api/vendor/production-capacity/**,/api/vendor/production-manifest/**,/api/vendor/batches/**
           filters:
@@ -189,7 +189,7 @@ spring:
 
         # ── Sports Service ───────────────────────────────────────────
         - id: sports-service
-          uri: ${SPORTS_SERVICE_URL:http://sports-service:8080}
+          uri: ${SPORTS_SERVICE_URL:http://sports-service:8082}
           predicates:
             - Path=/api/v1/sports/**,/api/v2/sports/**,/api/v3/sports/**,/api/sports/**,/api/v1/tournaments/**,/api/tournaments/**,/api/v1/auction/**,/api/auction/**
           filters:
@@ -208,7 +208,7 @@ spring:
 
         # ── Events Service ───────────────────────────────────────────
         - id: events-service
-          uri: ${EVENTS_SERVICE_URL:http://events-service:8080}
+          uri: ${EVENTS_SERVICE_URL:http://events-service:8096}
           predicates:
             - Path=/api/v1/events/**,/api/v2/events/**,/api/v3/events/**,/api/events/**
           filters:
@@ -227,7 +227,7 @@ spring:
 
         # ── Security Service ─────────────────────────────────────────
         - id: security-service
-          uri: ${SECURITY_SERVICE_URL:http://security-service:8080}
+          uri: ${SECURITY_SERVICE_URL:${CORE_SERVICE_URL:http://core-service:8081}}
           predicates:
             - Path=/api/v1/security/**,/api/v2/security/**,/api/v3/security/**
           filters:
@@ -246,7 +246,7 @@ spring:
 
         # ── Visitor Service ──────────────────────────────────────────
         - id: visitor-service
-          uri: ${VISITOR_SERVICE_URL:http://visitor-service:8080}
+          uri: ${VISITOR_SERVICE_URL:${CORE_SERVICE_URL:http://core-service:8081}}
           predicates:
             - Path=/api/v1/visitor/**,/api/v2/visitor/**,/api/v3/visitor/**,/api/v1/visitors/**,/api/v2/visitors/**,/api/v3/visitors/**,/api/visitors/**,/visitors/**
           filters:
@@ -265,7 +265,7 @@ spring:
 
         # ── Travel / Mobility / Vehicles Service ─────────────────────
         - id: travel-service
-          uri: ${TRAVEL_SERVICE_URL:http://localhost:8097}
+          uri: ${TRAVEL_SERVICE_URL:http://travel-service:8097}
           predicates:
             - Path=/api/v1/travel/**,/api/v2/travel/**,/api/v3/travel/**,/api/travel/**,/api/v1/trips/**,/api/v2/trips/**,/api/v3/trips/**,/api/trips/**,/api/v1/mobility/**,/api/mobility/**,/api/v1/vehicles/**,/api/vehicles/**,/api/v1/resident/vehicles/**,/api/resident/vehicles/**
           filters:
@@ -303,7 +303,7 @@ spring:
 
         # ── Booking Service ──────────────────────────────────────────
         - id: booking-service
-          uri: ${BOOKING_SERVICE_URL:http://booking-service:8080}
+          uri: ${BOOKING_SERVICE_URL:${RESOURCE_BOOKING_SERVICE_URL:http://resource-booking-service:8089}}
           predicates:
             - Path=/api/v1/booking/**,/api/v2/booking/**,/api/v3/booking/**
           filters:
@@ -322,7 +322,7 @@ spring:
 
         # ── Notification Service ─────────────────────────────────────
         - id: notification-service
-          uri: ${NOTIFICATION_SERVICE_URL:http://notification-service:8080}
+          uri: ${NOTIFICATION_SERVICE_URL:http://notification-service:8093}
           predicates:
             - Path=/api/v1/notification/**,/api/v2/notification/**,/api/v3/notification/**,/api/v1/notifications/**,/api/v2/notifications/**,/api/v3/notifications/**,/api/notifications/**,/api/v1/otp/phone/**,/api/v*/sms/**,/api/sms/**,/api/v*/me/notification-preferences/**,/api/v*/me/sms-preferences/**,/api/sms/preferences/me/**
           filters:
@@ -341,7 +341,7 @@ spring:
 
         # ── Workflow Service ─────────────────────────────────────────
         - id: workflow-service
-          uri: ${WORKFLOW_SERVICE_URL:http://workflow-service:8080}
+          uri: ${WORKFLOW_SERVICE_URL:${CORE_SERVICE_URL:http://core-service:8081}}
           predicates:
             - Path=/api/v1/workflow/**,/api/v2/workflow/**,/api/v3/workflow/**
           filters:
@@ -360,7 +360,7 @@ spring:
 
         # ── Document Service ─────────────────────────────────────────
         - id: document-service
-          uri: ${DOCUMENT_SERVICE_URL:http://document-service:8080}
+          uri: ${DOCUMENT_SERVICE_URL:${CORE_SERVICE_URL:http://core-service:8081}}
           predicates:
             - Path=/api/v1/document/**,/api/v2/document/**,/api/v3/document/**
           filters:
@@ -398,7 +398,7 @@ spring:
 
         # ── Analytics Service ────────────────────────────────────────
         - id: analytics-service
-          uri: ${ANALYTICS_SERVICE_URL:http://analytics-service:8080}
+          uri: ${ANALYTICS_SERVICE_URL:${CORE_SERVICE_URL:http://core-service:8081}}
           predicates:
             - Path=/api/v1/analytics/**,/api/v2/analytics/**,/api/v3/analytics/**
           filters:
@@ -778,7 +778,7 @@ spring:
 
         # ── AI Service ───────────────────────────────────────────────
         - id: ai-service
-          uri: ${AI_SERVICE_URL:http://ai-service:8080}
+          uri: ${AI_SERVICE_URL:http://ai-concierge:8090}
           predicates:
             - Path=/api/v1/ai/**,/api/v2/ai/**,/api/v3/ai/**
           filters:
@@ -892,7 +892,7 @@ spring:
 
         # ── CPOS CRM & Leases (served by core-service) ─────────────────
         - id: cpos-crm-core-service
-          uri: ${CORE_SERVICE_URL:http://core-service:8080}
+          uri: ${CORE_SERVICE_URL:http://core-service:8081}
           predicates:
             - Path=/api/v1/cpos/crm/**,/api/cpos/leases/**,/api/cpos/properties/mine,/api/cpos/nocs,/api/cpos/nocs/**,/api/cpos/finance,/api/cpos/documents,/api/cpos/ai-insights,/api/cpos/units,/api/cpos/towers/summary,/api/cpos/tenants/kyc,/api/cpos/tenants/kyc/**
           filters:
@@ -927,6 +927,38 @@ spring:
                   firstBackoff: 100ms
                   maxBackoff: 500ms
                   factor: 2
+
+        # ── Vision & ANPR Services ────────────────────────────────────
+        - id: vision-service
+          uri: ${VISION_SERVICE_URL:http://vision-service:8089}
+          predicates:
+            - Path=/api/v1/vision/**,/api/v1/turnstile/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: defaultCircuitBreaker
+                fallbackUri: forward:/fallback/default
+
+        - id: anpr-service
+          uri: ${ANPR_SERVICE_URL:http://anpr-service:8001}
+          predicates:
+            - Path=/api/v1/anpr/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: defaultCircuitBreaker
+                fallbackUri: forward:/fallback/default
+
+        # ── Core Monolith Domain Routes ───────────────────────────────
+        - id: core-monolith-domains
+          uri: ${CORE_SERVICE_URL:http://core-service:8081}
+          predicates:
+            - Path=/api/education/**,/api/v1/education/**,/api/school-bus/**,/api/v1/school-bus/**,/api/tenancy/**,/api/v1/tenancy/**,/api/builder-handover/**,/api/v1/builder-handover/**,/api/clubhouse/**,/api/v1/clubhouse/**,/api/asset-audit/**,/api/v1/asset-audit/**,/api/projects/**,/api/v1/projects/**,/api/procurement/**,/api/v1/procurement/**,/api/adtech/**,/api/v1/adtech/**,/api/v1/access/**,/api/cctv/**,/api/v1/cctv/**,/api/calendar/**,/api/v1/calendar/**,/api/fit-profile/**,/api/v1/fit-profile/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: defaultCircuitBreaker
+                fallbackUri: forward:/fallback/default
 
 
 # ── JWT Configuration ──────────────────────────────────────────────────
