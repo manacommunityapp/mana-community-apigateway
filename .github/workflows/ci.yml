@@ -26,6 +26,27 @@ jobs:
           name: test-results
           path: target/surefire-reports/
 
+  integration-test:
+    name: Run Gateway Integration Tests
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Run Integration Tests
+        run: ./mvnw test -Dtest="*IntegrationTest" -DexcludedGroups="" -B
+      - name: Upload Integration Test Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: integration-test-results
+          if-no-files-found: ignore
+          path: target/surefire-reports/
+
   security-scan:
     name: Security Scan (Trivy Filesystem)
     runs-on: ubuntu-latest
