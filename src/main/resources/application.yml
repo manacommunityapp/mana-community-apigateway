@@ -972,7 +972,7 @@ spring:
         - id: core-monolith-domains
           uri: ${CORE_SERVICE_URL:http://core-service:8081}
           predicates:
-            - Path=/api/education/**,/api/v1/education/**,/api/school-bus/**,/api/v1/school-bus/**,/api/tenancy/**,/api/v1/tenancy/**,/api/builder-handover/**,/api/v1/builder-handover/**,/api/clubhouse/**,/api/v1/clubhouse/**,/api/asset-audit/**,/api/v1/asset-audit/**,/api/projects/**,/api/v1/projects/**,/api/procurement/**,/api/v1/procurement/**,/api/adtech/**,/api/v1/adtech/**,/api/v1/access/**,/api/cctv/**,/api/v1/cctv/**,/api/calendar/**,/api/v1/calendar/**,/api/fit-profile/**,/api/v1/fit-profile/**
+            - Path=/api/education/**,/api/v1/education/**,/api/school-bus/**,/api/v1/school-bus/**,/api/tenancy/**,/api/v1/tenancy/**,/api/builder-handover/**,/api/v1/builder-handover/**,/api/clubhouse/**,/api/v1/clubhouse/**,/api/asset-audit/**,/api/v1/asset-audit/**,/api/projects/**,/api/v1/projects/**,/api/procurement/**,/api/v1/procurement/**,/api/adtech/**,/api/v1/adtech/**,/api/v1/access/**,/api/cctv/**,/api/v1/cctv/**,/api/calendar/**,/api/v1/calendar/**,/api/fit-profile/**,/api/v1/fit-profile/**,/api/daily-help/**,/api/households/**,/api/intercom/**,/api/notifications/matrix/**
           filters:
             - name: CircuitBreaker
               args:
