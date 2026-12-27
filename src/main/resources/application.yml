@@ -381,7 +381,7 @@ spring:
         - id: search-service
           uri: ${SEARCH_SERVICE_URL:http://search-service:8119}
           predicates:
-            - Path=/api/v1/search/**,/api/v2/search/**,/api/v3/search/**,/api/search/**
+            - Path=/api/v1/search/**,/api/v2/search/**,/api/v3/search/**,/api/search/**,/api/public/v1/explore/**
           filters:
             - name: CircuitBreaker
               args:
@@ -1019,6 +1019,9 @@ gateway:
       - /api/v*/mw/pool/browse
       - /api/v*/mw/passport/{userId:[0-9]+}
       - /api/v1/cpos/crm/leads/inbound
+      - /api/public/v1/explore/**
+      - /api/v*/search/discover
+      - /api/search/discover
       - /actuator/health
       - /actuator/info
       - /actuator/prometheus
