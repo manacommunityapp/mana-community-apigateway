@@ -32,7 +32,8 @@ gateway:
       - /swagger-ui/**
       - /v3/api-docs/**
       - /fallback/**
-      - /gateway/**
+      - /gateway/health
+      - /gateway/routes/readiness
   tenant:
     header-name: X-Tenant-Id
     default-tenant: test-tenant

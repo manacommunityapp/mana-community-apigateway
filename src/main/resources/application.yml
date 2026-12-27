@@ -1027,8 +1027,10 @@ gateway:
       - /v3/api-docs/**
       - /webjars/**
       - /fallback/**
-      - /gateway/routes/**
+      - /gateway/routes/readiness
     role-mappings:
+      "/gateway/routes/**":
+        - SUPER_ADMIN
       "/api/v*/governance/admin/**":
         - ADMIN
         - SUPER_ADMIN

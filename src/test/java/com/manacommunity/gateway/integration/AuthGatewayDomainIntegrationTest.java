@@ -192,10 +192,25 @@ public class AuthGatewayDomainIntegrationTest {
     }
 
     @Test
-    @DisplayName("Gateway route registry API exposes all platform microservices")
+    @DisplayName("Gateway route registry API requires SUPER_ADMIN and exposes all platform microservices")
     void testGatewayRouteRegistryEndpoint() {
+        String residentToken = generateTestJwt("resident-1", "org-1", "community-100", List.of("RESIDENT"));
+        String superAdminToken = generateTestJwt("admin-1", "org-1", "community-100", List.of("ROLE_SUPER_ADMIN"));
+
         webTestClient.get()
                 .uri("/gateway/routes/registry")
+                .exchange()
+                .expectStatus().isUnauthorized();
+
+        webTestClient.get()
+                .uri("/gateway/routes/registry")
+                .header(HeaderConstants.AUTHORIZATION, "Bearer " + residentToken)
+                .exchange()
+                .expectStatus().isForbidden();
+
+        webTestClient.get()
+                .uri("/gateway/routes/registry")
+                .header(HeaderConstants.AUTHORIZATION, "Bearer " + superAdminToken)
                 .exchange()
                 .expectStatus().isOk()
                 .expectBody()
