@@ -1030,6 +1030,7 @@ gateway:
       - /api/v*/mw/pool/browse
       - /api/v*/mw/passport/{userId:[0-9]+}
       - /api/v1/cpos/crm/leads/inbound
+      - /api/public/v1/explore
       - /api/public/v1/explore/**
       - /api/v*/search/discover
       - /api/search/discover
