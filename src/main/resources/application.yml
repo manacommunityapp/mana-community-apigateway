@@ -381,7 +381,7 @@ spring:
         - id: search-service
           uri: ${SEARCH_SERVICE_URL:http://search-service:8119}
           predicates:
-            - Path=/api/v1/search/**,/api/v2/search/**,/api/v3/search/**,/api/search/**,/api/public/v1/explore/**
+            - Path=/api/v1/search/**,/api/v2/search/**,/api/v3/search/**,/api/search/**,/api/public/v1/explore,/api/public/v1/explore/**
           filters:
             - name: CircuitBreaker
               args:

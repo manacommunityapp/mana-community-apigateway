@@ -228,7 +228,7 @@ spring:
         - id: search-service
           uri: http://localhost:8119
           predicates:
-            - Path=/api/v1/search/**,/api/v2/search/**,/api/v3/search/**,/api/search/**
+            - Path=/api/v1/search/**,/api/v2/search/**,/api/v3/search/**,/api/search/**,/api/public/v1/explore,/api/public/v1/explore/**
 
         - id: ai-service
           uri: ${AI_SERVICE_URL:http://localhost:8090}
