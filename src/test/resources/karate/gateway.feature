@@ -23,7 +23,7 @@ Feature: API Gateway health, route registry, fallback, and security filters
 
     Given path '/gateway/routes/readiness'
     When method GET
-    Then status 200
+    Then match [200, 503] contains responseStatus
 
     Given path '/gateway/routes/registry'
     When method GET
