@@ -44,6 +44,10 @@ gateway:
 
 management:
   health:
+    defaults:
+      enabled: false
+    ping:
+      enabled: true
     redis:
       enabled: false
     gateway:
