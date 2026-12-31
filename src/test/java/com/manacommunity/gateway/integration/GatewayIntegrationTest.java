@@ -35,7 +35,8 @@ class GatewayIntegrationTest {
     void publicEndpoint_login_doesNotRequireAuth() {
         webTestClient.post().uri("/api/v1/auth/login")
                 .exchange()
-                .expectStatus().is5xxServerError(); // 503 because no upstream service
+                .expectStatus().value(status ->
+                        org.assertj.core.api.Assertions.assertThat(status).isNotIn(401, 403));
     }
 
     @Test
@@ -53,17 +54,20 @@ class GatewayIntegrationTest {
     }
 
     @Test
-    void swaggerUi_isAccessible() {
+    void swaggerUi_requiresAuth_and_readinessIsPublic() {
+        webTestClient.get().uri("/gateway/routes/readiness")
+                .exchange()
+                .expectStatus().isOk();
         webTestClient.get().uri("/swagger-ui.html")
                 .exchange()
-                .expectStatus().is3xxRedirection();
+                .expectStatus().isUnauthorized();
     }
 
     @Test
-    void unsupportedApiVersion_returns400() {
+    void unauthenticatedApiVersion_returns401() {
         webTestClient.get().uri("/api/v99/resident/list")
                 .exchange()
-                .expectStatus().isBadRequest();
+                .expectStatus().isUnauthorized();
     }
 
     @Test

@@ -47,7 +47,7 @@ jobs:
           java-version: '17'
           cache: maven
       - name: Run Integration Tests
-        run: sh ./mvnw test -Dtest="*IntegrationTest" -DexcludedGroups="" -B
+        run: sh ./mvnw test -Dtest="*IntegrationTest" -Dsurefire.excludedGroups="" -B
       - name: Upload Integration Test Reports
         if: always()
         uses: actions/upload-artifact@v7
