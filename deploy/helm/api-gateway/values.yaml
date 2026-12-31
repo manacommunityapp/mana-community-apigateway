@@ -83,6 +83,13 @@ podSecurityContext:
   runAsGroup: 1000
   fsGroup: 1000
 
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
+
 nodeSelector: {}
 tolerations: []
 affinity: {}
