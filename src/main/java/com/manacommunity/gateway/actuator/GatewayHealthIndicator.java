@@ -19,7 +19,7 @@ public class GatewayHealthIndicator implements ReactiveHealthIndicator {
 
     @Override
     public Mono<Health> health() {
-        return checkRedisHealth()
+        return Mono.defer(this::checkRedisHealth)
                 .map(redisUp -> {
                     Health.Builder builder = redisUp ? Health.up() : Health.down();
                     builder.withDetail("redis", redisUp ? "connected" : "disconnected");

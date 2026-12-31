@@ -46,6 +46,8 @@ management:
   health:
     redis:
       enabled: false
+    gateway:
+      enabled: false
   tracing:
     sampling:
       probability: 0.0
