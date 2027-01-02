@@ -4,21 +4,31 @@ server:
 spring:
   data:
     redis:
-      host: localhost
-      port: 6379
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
 
   cloud:
     gateway:
       globalcors:
         cors-configurations:
           '[/**]':
-            allowed-origins: "http://localhost:3000,http://localhost:4200,http://localhost:5173"
+            allowed-origin-patterns: "https://*.manacommunityhub.com,https://*.dev.manacommunityhub.com,http://localhost:*,http://127.0.0.1:*"
+            allowed-methods: GET,POST,PUT,PATCH,DELETE,OPTIONS
+            allowed-headers: "*"
+            exposed-headers: X-Correlation-Id,X-Request-Id,X-RateLimit-Remaining,X-RateLimit-Limit,X-RateLimit-Reset,Set-Cookie,traceparent
+            allow-credentials: true
+            max-age: 3600
 
       routes:
-        - id: identity-service
-          uri: http://localhost:8083
+        - id: monolith-unmigrated-subpaths-core
+          uri: ${CORE_SERVICE_URL:http://localhost:8081}
           predicates:
-            - Path=/api/v1/auth/**,/api/v2/auth/**,/api/v3/auth/**,/api/auth/**
+            - Path=/api/finance/fee-structures,/api/finance/fee-structures/**,/api/finance/generate-campus-dues,/api/finance/scholarships/**,/api/finance/students/**,/api/auction,/api/auction/watch,/api/auction/watch/**,/api/auction/live/*/undo,/api/auction/live/*/requeue-unsold,/api/auction/live/*/history,/api/auction/live/*/reserve-pool,/api/auction/live/*/reset,/api/auction/live/bid/last,/api/auction/live/*/last-bid,/api/auction/live/sold/*/requeue,/api/auction/live/assign,/api/auction/live/*/withdraw,/api/auction/teams/*/leave,/api/auction/teams/*/dissolve,/api/auction/teams/*/all,/api/auction/teams/*/captain,/api/auction/teams/*/contacts,/api/auction/teams/*/branding,/api/auction/players/**,/api/sports-ops,/api/sports-ops/open-play/discover,/api/sports-ops/open-play/*/waitlist,/api/sports-ops/open-play/*/confirm-payment,/api/sports-ops/open-play/*/release-expired-holds,/api/sports-ops/open-play/*/leave,/api/sports/analytics,/api/sports/analytics/**,/api/sports/badge/**,/api/sports/badges,/api/sports/budgets,/api/sports/budgets/**,/api/sports/challenges,/api/sports/challenges/**,/api/sports/community-residents/**,/api/sports/dashboard/all,/api/sports/dashboard/completed-tournaments,/api/sports/dashboard/upcoming-events,/api/sports/dugout/**,/api/sports/events/batch/delete,/api/sports/events/batch/status,/api/sports/events/completed,/api/sports/events/registrations/batch,/api/sports/events/*/captain-nominations,/api/sports/events/*/external-forms,/api/sports/events/*/external-forms/**,/api/sports/events/*/feed-visibility,/api/sports/events/*/registration-details,/api/sports/events/by-uuid/*/registration-details,/api/sports/events/*/registration-status,/api/sports/external-forms/**,/api/sports/fan-picks,/api/sports/fan-picks/**,/api/sports/feed/**,/api/sports/karate/**,/api/sports/leaderboard,/api/sports/live-feed,/api/sports/matches,/api/sports/matches/**,/api/sports/partner-pool/**,/api/sports/partner-search,/api/sports/players/**,/api/sports/public/**,/api/sports/rankings,/api/sports/rankings/**,/api/sports/recent-completed,/api/sports/register-multi,/api/sports/register-others,/api/sports/register-team,/api/sports/registrations/partner-invitations,/api/sports/registrations/*/nominate-partner,/api/sports/registrations/*/partner-confirm,/api/sports/registrations/*/seed,/api/sports/streams/**,/api/sports/tournaments,/api/sports/tournaments/*/all-registrations,/api/sports/tournaments/*/feed-visibility,/api/sports/tournaments/*/other-contacts,/api/sports/tournaments/*/payments,/api/sports/tournaments/*/payments/**,/api/sports/tournaments/*/prizes,/api/sports/tournaments/community,/api/sports/tournaments/completed,/api/sports/trainer-bookings/**,/api/sports/trainer-slots,/api/sports/trainer-slots/**,/api/sports/trainers,/api/sports/trainers/**,/api/sports/unregister-multi,/api/sports/upcoming-feed,/api/sports/vendor/bookings,/api/sports/vendor/bookings/**,/api/sports/vendor/coaching/**,/api/sports/vendor/courts/**,/api/sports/vendor/dashboard/**,/api/sports/vendor/facilities,/api/sports/vendor/facilities/**,/api/sports/vendor/officials,/api/sports/vendor/officials/**,/api/tournament/*/advance-qualification,/api/tournament/*/leaderboard/generic,/api/tournament/*/leaderboard/generic/**,/api/tournament/*/matches/batch-reschedule,/api/tournament/*/publish-stages,/api/tournament/*/reserve-days,/api/tournament/*/schedule/dashboard,/api/tournament/*/schedule/history,/api/tournament/*/seed-knockout-async,/api/tournament/*/stages,/api/tournament/*/teams,/api/tournament/config/*/publish,/api/tournament/match/**,/api/tournament/matches/**,/api/tournament/reserve-days/**,/api/tournament/schedule/version/**,/api/tournament/stages/**,/api/tournament/tournaments,/api/tournaments/federated,/api/tournaments/*/federation,/api/tournaments/*/federation/**,/api/tournaments/*/other-contacts,/api/tournaments/*/payments,/api/tournaments/*/payments/**,/api/food/baskets,/api/food/baskets/**,/api/food/catering/**,/api/food/community-kitchens,/api/food/home-chefs,/api/food/loyalty/**,/api/food/meal-plans,/api/food/refunds/**,/api/food/slots,/api/food/slots/**,/api/v1/food/dining/reservations/**,/api/v1/food/pantry/**,/api/forum/posts,/api/forum/posts/**,/api/social/groups,/api/social/groups/**,/api/v1/social,/api/v1/social/groups,/api/v1/social/groups/**,/api/academy/attendance/check-in,/api/academy/certificates,/api/academy/checkout-options,/api/academy/my-enrollments,/api/academy/teaching/**,/api/health/admin/doctors/**,/api/health/ambulance/**,/api/health/doctor/**,/api/health/labs/**,/api/health/nurse-visits,/api/healthcare,/api/emergency/sos/**,/api/v1/emergency/evacuation/broadcast,/api/v1/emergency/sos/compact,/api/v1/emergency/sos/trigger,/api/commute/**,/api/mobility/school-bus/**,/api/events/budgets/**,/api/events/streams/live,/api/events/*/stream,/api/events/*/stream/**,/api/chat,/api/chat/**,/api/comm,/api/comm/**,/api/vendors,/api/vendors/master,/api/cpn/directory,/api/marketplace/settlements/mine,/api/media/upload,/api/offers/claims/**,/api/pets/mine,/api/safety/patrol/scan
+
+        - id: identity-service
+          uri: ${IDENTITY_SERVICE_URL:http://localhost:8083}
+          predicates:
+            - Path=/api/v1/auth/**,/api/v2/auth/**,/api/v3/auth/**,/api/auth/**,/api/privacy/**,/api/kyc/**,/api/v1/privacy/**,/api/v1/kyc/**,/api/users/**,/api/family-members/**,/api/roles/**,/api/menu-permissions,/api/menu-permissions/**,/api/communities,/api/communities/**,/api/v1/communities/**,/api/community-modules,/api/community-modules/**,/api/profile,/api/profile/**,/api/otp/**,/api/admin/join-requests/**,/api/admin/sessions,/api/admin/sessions/**,/api/user/sessions,/api/user/sessions/**,/api/user/security-audit,/api/v1/workforce/access/**
 
         - id: resident-service
           uri: ${RESIDENT_SERVICE_URL:${CORE_SERVICE_URL:http://localhost:8081}}
@@ -30,78 +40,99 @@ spring:
           predicates:
             - Path=/api/v1/property/**,/api/v2/property/**,/api/v3/property/**
 
-        - id: sports-service
-          uri: http://localhost:8082
+        - id: tournament-config-delete-core
+          uri: ${CORE_SERVICE_URL:http://localhost:8081}
           predicates:
-            - Path=/api/v1/sports/**,/api/v2/sports/**,/api/v3/sports/**,/api/sports/**,/api/v1/tournaments/**,/api/tournaments/**,/api/v1/auction/**,/api/auction/**,/api/v1/sports-ops/**,/api/sports-ops/**
+            - Path=/api/tournament/config/*
+            - Method=DELETE
+
+        - id: sports-service
+          uri: ${SPORTS_SERVICE_URL:http://localhost:8082}
+          predicates:
+            - Path=/api/v1/sports/**,/api/v2/sports/**,/api/v3/sports/**,/api/sports/**,/api/v1/tournaments/**,/api/tournaments/**,/api/tournament/**,/api/v1/auction/**,/api/auction/**,/api/venues/**,/api/player-categories/**,/api/v1/sports-ops/**,/api/sports-ops/**
 
         - id: media-service
-          uri: http://localhost:8084
+          uri: ${MEDIA_SERVICE_URL:http://localhost:8084}
           predicates:
             - Path=/api/v1/media/**,/api/v2/media/**,/api/v3/media/**,/api/media/**
 
         - id: marketplace-service
-          uri: http://localhost:8085
+          uri: ${MARKETPLACE_SERVICE_URL:http://localhost:8085}
           predicates:
             - Path=/api/v1/marketplace/**,/api/v2/marketplace/**,/api/v3/marketplace/**,/api/marketplace/**
 
         - id: finance-service
-          uri: http://localhost:8086
+          uri: ${FINANCE_SERVICE_URL:http://localhost:8086}
           predicates:
-            - Path=/api/v1/finance/**,/api/v2/finance/**,/api/v3/finance/**,/api/finance/**
+            - Path=/api/v1/finance/**,/api/v2/finance/**,/api/v3/finance/**,/api/finance/**,/api/v1/cfbos/**,/api/cfbos/**,/api/billing,/api/billing/**,/api/expenses,/api/expenses/**,/api/compliance/**,/api/admin/ledger/**,/api/v1/split/**,/api/v1/bbps/**,/api/bbps/**,/api/v1/recharge/**,/api/recharge/**,/api/v1/gold/**,/api/v1/mf/**,/api/v1/loans/**,/api/v1/fd/**
 
         - id: payment-service
-          uri: http://localhost:8087
+          uri: ${PAYMENT_SERVICE_URL:http://localhost:8087}
           predicates:
-            - Path=/api/v1/payment/**,/api/v1/payments/**,/api/v2/payments/**,/api/v3/payments/**,/api/payments/**
+            - Path=/api/v1/payment/**,/api/v1/payments/**,/api/v2/payments/**,/api/v3/payments/**,/api/payments/**,/api/admin/payment-config,/api/admin/payments/**,/api/community/payment-settings/**
 
         - id: food-service
-          uri: http://localhost:8088
+          uri: ${FOOD_SERVICE_URL:http://localhost:8088}
           predicates:
             - Path=/api/v1/food/**,/api/v2/food/**,/api/v3/food/**,/api/food/**,/api/fresh/**,/api/v1/fresh/**,/api/freshkitchen/**,/api/v1/freshkitchen/**,/api/fresh-kitchen/**,/api/v1/fresh-kitchen/**,/api/daily-basket/**,/api/v1/daily-basket/**,/api/grouporder/**,/api/v1/grouporder/**,/api/v1/vendor/production-capacity/**,/api/v1/vendor/production-manifest/**,/api/v1/vendor/batches/**,/api/vendor/production-capacity/**,/api/vendor/production-manifest/**,/api/vendor/batches/**
 
         - id: resource-booking-service
-          uri: http://localhost:8089
+          uri: ${RESOURCE_BOOKING_SERVICE_URL:http://localhost:8089}
           predicates:
-            - Path=/api/v1/resource-booking/**,/api/v2/resource-booking/**,/api/v3/resource-booking/**,/api/v1/resources/**,/api/resources/**
+            - Path=/api/v1/resource-booking/**,/api/v2/resource-booking/**,/api/v3/resource-booking/**,/api/resource-booking/**,/api/v1/resources/**,/api/resources/**
 
         - id: booking-service
-          uri: http://localhost:8089
+          uri: ${BOOKING_SERVICE_URL:${RESOURCE_BOOKING_SERVICE_URL:http://localhost:8089}}
           predicates:
-            - Path=/api/v1/booking/**,/api/v2/booking/**,/api/v3/booking/**,/api/booking/**,/api/resource-booking/**
+            - Path=/api/v1/booking/**,/api/v2/booking/**,/api/v3/booking/**
+
+        - id: vendor-commerce-core-service
+          uri: ${CORE_SERVICE_URL:http://localhost:8081}
+          predicates:
+            - Path=/api/vendor/commerce/**,/api/vendor/gst/**,/api/v1/commerce/**,/api/commerce/**,/api/v1/shipments/**,/api/v1/partners/**,/api/v1/express-delivery/**
 
         - id: vendor-service
-          uri: http://localhost:8090
+          uri: ${VENDOR_SERVICE_URL:http://localhost:8090}
           predicates:
-            - Path=/api/v1/vendor/**,/api/v2/vendor/**,/api/v3/vendor/**,/api/vendor/**
+            - Path=/api/v1/vendor/**,/api/v2/vendor/**,/api/v3/vendor/**,/api/vendor/**,/api/v1/vendors/**,/api/vendors/**,/api/vms/**,/api/v1/vms/**
 
         - id: professional-network-service
-          uri: http://localhost:8091
+          uri: ${PROFESSIONAL_NETWORK_SERVICE_URL:http://localhost:8091}
           predicates:
-            - Path=/api/v1/professional-network/**,/api/v2/professional-network/**,/api/v3/professional-network/**,/api/professional-network/**
+            - Path=/api/v1/professional-network/**,/api/v2/professional-network/**,/api/v3/professional-network/**,/api/professional-network/**,/api/v1/network/**,/api/network/**,/api/v1/cpn/**,/api/cpn/**
+
+        - id: social-hub-core
+          uri: ${CORE_SERVICE_URL:http://localhost:8081}
+          predicates:
+            - Path=/api/v1/social/invitations/**,/api/v1/social/circles/**,/api/v1/social/hub/**,/api/v1/social/me/**
 
         - id: social-service
-          uri: http://localhost:8092
+          uri: ${SOCIAL_SERVICE_URL:http://localhost:8092}
           predicates:
-            - Path=/api/v1/social/**,/api/v2/social/**,/api/v3/social/**,/api/social/**,/api/v1/forum/**,/api/forum/**,/api/v1/notices/**,/api/notices/**,/api/v1/kitty-party/**,/api/kitty-party/**
+            - Path=/api/v1/social/**,/api/v2/social/**,/api/v3/social/**,/api/social/**,/api/v1/forum/**,/api/forum/**,/api/v1/notices/**,/api/notices/**,/api/v1/kitty-party/**,/api/kitty-party/**,/api/posts/**,/api/groups/**,/api/engagement/**,/api/v1/kitty-circles/**,/api/v1/kitty-events/**,/api/v1/kitty-expenses/**,/api/v1/kitty-games/**,/api/v1/kitty-ledger/**,/api/v1/kitty-posts/**
+
+        - id: notifications-matrix-core-service
+          uri: ${CORE_SERVICE_URL:http://localhost:8081}
+          predicates:
+            - Path=/api/notifications/matrix/**
 
         - id: notification-service
-          uri: http://localhost:8093
+          uri: ${NOTIFICATION_SERVICE_URL:http://localhost:8093}
           predicates:
-            - Path=/api/v1/notification/**,/api/v2/notification/**,/api/v3/notification/**,/api/v1/notifications/**,/api/v2/notifications/**,/api/v3/notifications/**,/api/notifications/**
+            - Path=/api/v1/notification/**,/api/v2/notification/**,/api/v3/notification/**,/api/v1/notifications/**,/api/v2/notifications/**,/api/v3/notifications/**,/api/notifications/**,/api/v1/otp/phone/**,/api/v*/sms/**,/api/sms/**,/api/v*/me/notification-preferences/**,/api/v*/me/sms-preferences/**,/api/sms/preferences/me/**
 
         - id: wallet-service
-          uri: http://localhost:8094
+          uri: ${WALLET_SERVICE_URL:http://localhost:8094}
           predicates:
-            - Path=/api/v1/wallet/**,/api/v2/wallet/**,/api/v3/wallet/**,/api/wallet/**
+            - Path=/api/v1/wallet/**,/api/v2/wallet/**,/api/v3/wallet/**,/api/wallet/**,/api/v1/mana-pay/**
 
         - id: emergency-service
-          uri: http://localhost:8095
+          uri: ${EMERGENCY_SERVICE_URL:http://localhost:8095}
           predicates:
             - Path=/api/v1/emergency/**,/api/v2/emergency/**,/api/v3/emergency/**,/api/emergency/**
 
         - id: events-service
-          uri: http://localhost:8096
+          uri: ${EVENTS_SERVICE_URL:http://localhost:8096}
           predicates:
             - Path=/api/v1/events/**,/api/v2/events/**,/api/v3/events/**,/api/events/**
 
@@ -115,23 +146,23 @@ spring:
           predicates:
             - Path=/api/v1/visitor/**,/api/v2/visitor/**,/api/v3/visitor/**,/api/v1/visitors/**,/api/v2/visitors/**,/api/v3/visitors/**,/api/visitors/**,/visitors/**
 
-        - id: travel-service
-          uri: http://localhost:8097
-          predicates:
-            - Path=/api/v1/travel/**,/api/v2/travel/**,/api/v3/travel/**,/api/travel/**,/api/v1/trips/**,/api/v2/trips/**,/api/v3/trips/**,/api/trips/**,/api/v1/mobility/**,/api/mobility/**,/api/v1/vehicles/**,/api/vehicles/**,/api/v1/resident/vehicles/**,/api/resident/vehicles/**,/api/v1/commute/**,/api/commute/**,/api/v1/movies/**,/api/v1/experiences/**,/api/v1/flights/**
-
         - id: parking-service
-          uri: http://localhost:8100
+          uri: ${PARKING_SERVICE_URL:http://localhost:8100}
           predicates:
-            - Path=/api/parking/**,/parking/**,/api/v1/parking/**,/api/v2/parking/**,/api/v3/parking/**
+            - Path=/api/parking/**,/parking/**,/api/v1/parking/**,/api/v2/parking/**,/api/v3/parking/**,/api/parking-ev,/api/parking-ev/**,/api/vehicles/stickers,/api/vehicles/stickers/**
+
+        - id: travel-service
+          uri: ${TRAVEL_SERVICE_URL:http://localhost:8097}
+          predicates:
+            - Path=/api/v1/travel/**,/api/v2/travel/**,/api/v3/travel/**,/api/travel/**,/api/v1/trips/**,/api/v2/trips/**,/api/v3/trips/**,/api/trips/**,/api/v1/mobility/**,/api/mobility/**,/api/v1/vehicles/**,/api/vehicles/**,/api/v1/resident/vehicles/**,/api/resident/vehicles/**,/api/v1/commute/**,/api/commute/**,/api/v1/flights/**
 
         - id: helpdesk-service
-          uri: http://localhost:8098
+          uri: ${HELPDESK_SERVICE_URL:http://localhost:8098}
           predicates:
-            - Path=/api/v1/helpdesk/**,/api/v2/helpdesk/**,/api/v3/helpdesk/**,/api/helpdesk/**
+            - Path=/api/v1/helpdesk/**,/api/v2/helpdesk/**,/api/v3/helpdesk/**,/api/helpdesk/**,/api/helpdesk-setup,/api/helpdesk-setup/**,/api/v1/helpdesk-setup/**,/api/helpdesk-sla,/api/helpdesk-sla/**,/api/v1/helpdesk-sla/**
 
         - id: graph-service
-          uri: http://localhost:8099
+          uri: ${GRAPH_SERVICE_URL:http://localhost:8099}
           predicates:
             - Path=/api/v1/graph/**,/api/v2/graph/**,/api/v3/graph/**,/api/graph/**,/community-graph/**
 
@@ -141,99 +172,99 @@ spring:
             - Path=/api/health/intelligence/**,/api/v1/health/intelligence/**,/api/health/records/**,/api/health/patients/**,/api/health/care-journeys/**
 
         - id: health-service
-          uri: http://localhost:8101
+          uri: ${HEALTH_SERVICE_URL:http://localhost:8101}
           predicates:
             - Path=/api/v1/health/**,/api/v2/health/**,/api/v3/health/**,/api/health/**,/api/v1/wellness/**,/api/wellness/**,/api/v1/wellness-basket/**,/api/wellness-basket/**,/api/healthguard/**,/api/healthcare/**,/api/v1/healthguard/**,/api/v1/healthcare/**,/api/v2/healthcare/**,/api/v3/healthcare/**
 
         - id: feedback-service
-          uri: http://localhost:8102
+          uri: ${FEEDBACK_SERVICE_URL:http://localhost:8102}
           predicates:
             - Path=/api/v1/feedback/**,/api/v2/feedback/**,/api/v3/feedback/**,/api/feedback/**
 
         - id: governance-service
-          uri: http://localhost:8103
+          uri: ${GOVERNANCE_SERVICE_URL:http://localhost:8103}
           predicates:
-            - Path=/api/v1/governance/**,/api/v2/governance/**,/api/v3/governance/**,/api/governance/**
+            - Path=/api/v1/governance/**,/api/v2/governance/**,/api/v3/governance/**,/api/governance/**,/api/surveys,/api/surveys/**,/api/community/committee-groups,/api/community/committee-groups/**
 
         - id: services-platform-service
-          uri: http://localhost:8104
+          uri: ${SERVICES_PLATFORM_SERVICE_URL:http://localhost:8104}
           predicates:
-            - Path=/api/v1/services/**,/api/v2/services/**,/api/v3/services/**,/api/services/**,/api/v1/services-platform/**,/api/v2/services-platform/**,/api/v3/services-platform/**,/api/services-platform/**,/api/v1/home-ops/**,/api/home-ops/**
+            - Path=/api/v1/services-platform/**,/api/v2/services-platform/**,/api/v3/services-platform/**,/api/services-platform/**,/api/v1/home-ops/**,/api/home-ops/**,/api/polls/**,/api/community/directory/**,/api/email/templates/**,/api/email/themes/**
 
         - id: group-marketplace-service
-          uri: http://localhost:8105
+          uri: ${GROUP_MARKETPLACE_SERVICE_URL:http://localhost:8105}
           predicates:
             - Path=/api/v1/group-marketplace/**,/api/v2/group-marketplace/**,/api/v3/group-marketplace/**,/api/group-marketplace/**,/api/v1/group-buying/**,/api/group-buying/**
 
         - id: safety-network-service
-          uri: http://localhost:8106
+          uri: ${SAFETY_NETWORK_SERVICE_URL:http://localhost:8106}
           predicates:
             - Path=/api/v1/safety/**,/api/v2/safety/**,/api/v3/safety/**,/api/safety/**,/api/v1/safety-network/**,/api/safety-network/**
 
         - id: personal-finance-service
-          uri: http://localhost:8107
+          uri: ${PERSONAL_FINANCE_SERVICE_URL:http://localhost:8107}
           predicates:
-            - Path=/api/v1/personal-finance/**,/api/v2/personal-finance/**,/api/v3/personal-finance/**,/api/personal-finance/**,/api/v1/fd/**,/api/v1/gold/**,/api/v1/mf/**,/api/v1/loans/**,/api/v1/recharge/**,/api/khata/**
+            - Path=/api/v1/personal-finance/**,/api/v2/personal-finance/**,/api/v3/personal-finance/**,/api/personal-finance/**,/personal-finance/**,/api/khata/**
 
         - id: offers-service
-          uri: http://localhost:8108
+          uri: ${OFFERS_SERVICE_URL:http://localhost:8108}
           predicates:
             - Path=/api/v1/offers/**,/api/v2/offers/**,/api/v3/offers/**,/api/offers/**
 
         - id: learning-service
-          uri: http://localhost:8109
+          uri: ${LEARNING_SERVICE_URL:http://localhost:8109}
           predicates:
             - Path=/api/v1/learning/**,/api/v2/learning/**,/api/v3/learning/**,/api/learning/**,/api/v1/academy/**,/api/academy/**
 
         - id: home-services
-          uri: http://localhost:8110
+          uri: ${HOME_SERVICES_URL:http://localhost:8110}
           predicates:
             - Path=/api/v1/home-services/**,/api/v2/home-services/**,/api/v3/home-services/**,/api/home-services/**,/api/v1/insta-help/**,/api/insta-help/**,/api/staff/household/**,/api/staff/attendance/**,/api/staff/tasks/**,/pets/**,/api/v1/pets/**,/api/pets/**
 
         - id: hrm-service
-          uri: http://localhost:8113
+          uri: ${HRM_SERVICE_URL:http://localhost:8113}
           predicates:
             - Path=/api/v1/hr/**,/api/v2/hr/**,/api/v3/hr/**,/api/hr/**
 
         - id: staff-service
-          uri: http://localhost:8114
+          uri: ${STAFF_SERVICE_URL:http://localhost:8114}
           predicates:
             - Path=/api/v1/staff/**,/api/v2/staff/**,/api/v3/staff/**,/api/staff/**
 
         - id: insurance-service
-          uri: http://localhost:8115
+          uri: ${INSURANCE_SERVICE_URL:http://localhost:8115}
           predicates:
             - Path=/api/v1/insurance/**,/api/v2/insurance/**,/api/v3/insurance/**,/api/insurance/**
 
         - id: operations-service
-          uri: http://localhost:8116
+          uri: ${OPERATIONS_SERVICE_URL:http://localhost:8116}
           predicates:
-            - Path=/api/v1/operations/**,/api/v2/operations/**,/api/operations/**,/api/v1/mw/**,/api/v2/mw/**,/api/mw/**,/api/community/ops/**,/api/community/*/ops/**,/api/community-manager/**,/api/v1/communityops/**,/api/communityops/**
+            - Path=/api/v1/operations/**,/api/v2/operations/**,/api/operations/**,/api/v1/mw/**,/api/v2/mw/**,/api/mw/**,/api/community/ops/**,/api/community/*/ops/**,/api/community-manager/**,/api/community/manager/**,/api/v1/communityops/**,/api/communityops/**,/api/move-requests/**,/api/parcels/**,/api/ops/**,/api/assets/**,/api/digital-pass/**,/api/watchlist/**
 
         - id: iot-service
-          uri: http://localhost:8117
+          uri: ${IOT_SERVICE_URL:http://localhost:8117}
           predicates:
-            - Path=/api/v1/iot/**,/api/v2/iot/**,/api/v3/iot/**,/api/iot/**,/api/v1/devices/**,/api/devices/**
+            - Path=/api/v1/iot/**,/api/v2/iot/**,/api/v3/iot/**,/api/iot/**,/api/v1/devices/**,/api/devices/**,/api/smart-devices/**,/api/v1/smart-devices/**,/api/iot-edge/**,/api/v1/iot-edge/**,/api/meters/mine,/api/meters/mine/**,/api/v1/iot/meters/**,/iot/meters/**,/api/utility-meter-test/**
 
         - id: cpos-crm-core-service
           uri: ${CORE_SERVICE_URL:http://localhost:8081}
           predicates:
-            - Path=/api/v1/cpos/crm/**,/api/cpos/leases/**,/api/cpos/properties/mine,/api/cpos/nocs,/api/cpos/nocs/**,/api/cpos/finance,/api/cpos/documents,/api/cpos/ai-insights,/api/cpos/units,/api/cpos/towers/summary,/api/cpos/tenants/kyc,/api/cpos/tenants/kyc/**
+            - Path=/api/cpos/crm,/api/cpos/crm/**,/api/v1/cpos/crm/**,/api/v1/cpos/ai-platform,/api/v1/cpos/ai-platform/**,/api/cpos/leases/**,/api/cpos/properties/mine,/api/cpos/nocs,/api/cpos/nocs/**,/api/cpos/finance,/api/cpos/documents,/api/cpos/ai-insights,/api/cpos/units,/api/cpos/towers/summary,/api/cpos/tenants/kyc,/api/cpos/tenants/kyc/**
 
         - id: cpos-service
-          uri: http://localhost:8118
+          uri: ${CPOS_SERVICE_URL:http://localhost:8118}
           predicates:
-            - Path=/api/v1/cpos/**,/api/v2/cpos/**,/api/cpos/**
+            - Path=/api/v1/cpos/**,/api/v2/cpos/**,/api/cpos/**,/api/api/v1/cpos/**
 
         - id: search-service
-          uri: http://localhost:8119
+          uri: ${SEARCH_SERVICE_URL:http://localhost:8119}
           predicates:
             - Path=/api/v1/search/**,/api/v2/search/**,/api/v3/search/**,/api/search/**,/api/public/v1/explore,/api/public/v1/explore/**
 
         - id: ai-service
           uri: ${AI_SERVICE_URL:http://localhost:8090}
           predicates:
-            - Path=/api/v1/ai/**,/api/v2/ai/**,/api/v3/ai/**
+            - Path=/api/v1/ai/**,/api/v2/ai/**,/api/v3/ai/**,/api/ai/**
 
         - id: vision-service
           uri: ${VISION_SERVICE_URL:http://localhost:8089}
@@ -245,10 +276,15 @@ spring:
           predicates:
             - Path=/api/v1/anpr/**
 
+        - id: websocket-service
+          uri: ${WS_SERVICE_URL:ws://localhost:8081}
+          predicates:
+            - Path=/ws/**
+
         - id: core-monolith-domains
           uri: ${CORE_SERVICE_URL:http://localhost:8081}
           predicates:
-            - Path=/api/retail/**,/api/v1/retail/**,/api/education/**,/api/v1/education/**,/api/school-bus/**,/api/v1/school-bus/**,/api/tenancy/**,/api/v1/tenancy/**,/api/builder-handover/**,/api/v1/builder-handover/**,/api/clubhouse/**,/api/v1/clubhouse/**,/api/asset-audit/**,/api/v1/asset-audit/**,/api/projects/**,/api/v1/projects/**,/api/procurement/**,/api/v1/procurement/**,/api/adtech/**,/api/v1/adtech/**,/api/v1/access/**,/api/cctv/**,/api/v1/cctv/**,/api/calendar/**,/api/v1/calendar/**,/api/fit-profile/**,/api/v1/fit-profile/**,/api/daily-help/**,/api/households/**,/api/intercom/**,/api/notifications/matrix/**
+            - Path=/api/retail/**,/api/v1/retail/**,/api/education/**,/api/v1/education/**,/api/school-bus/**,/api/v1/school-bus/**,/api/tenancy/**,/api/v1/tenancy/**,/api/builder-handover/**,/api/v1/builder-handover/**,/api/clubhouse/**,/api/v1/clubhouse/**,/api/asset-audit/**,/api/v1/asset-audit/**,/api/projects/**,/api/v1/projects/**,/api/procurement/**,/api/v1/procurement/**,/api/procurement-hub/**,/api/adtech/**,/api/v1/adtech/**,/api/v1/access/**,/api/access/**,/api/access-requests/**,/api/access-reviews/**,/api/temporary-roles/**,/api/v1/rbac/**,/api/cctv/**,/api/v1/cctv/**,/api/calendar/**,/api/v1/calendar/**,/api/fit-profile/**,/api/v1/fit-profile/**,/api/daily-help/**,/api/households/**,/api/intercom/**,/api/notifications/matrix/**,/api/v1/me/**,/api/service-platform/**,/api/v1/service-platform/**,/api/v1/movies/**,/api/v1/experiences/**,/api/admin/**,/api/v1/admin/**,/api/platform/**,/api/v1/platform/**,/api/v1/release/**,/api/v1/integrations/**,/api/v1/ops/**,/api/forensics/**,/api/finops/**,/api/recovery/**,/api/recovery-bin/**,/api/data-rights/**,/api/guards/**,/api/guard/**,/api/security/**,/api/members/**,/api/amc/**,/api/amenity-access/**,/api/auctions/**,/api/automation/**,/api/v1/generator-maintenance/**,/api/v1/water-maintenance/**,/api/inventory/**,/api/accounting/**,/api/subscription/**,/api/v1/organizations/**,/api/jewellery/**,/api/vehicle-care/**,/api/verification/**,/api/vouchers/**,/api/email/**,/api/files/**,/api/insights/**,/api/cricheroes/**,/api/v1/federation/**,/api/v1/edge/**,/api/v1/risk-network/**,/api/v1/inter-community/**,/api/explore/**,/api/documents/**,/api/addresses/**,/api/fulfillment/**,/api/community-listings/**,/api/promotions/**,/api/v1/capacity/**,/api/academic-years/**,/api/admission-followups/**,/api/admission-tests/**,/api/admissions/**,/api/branches/**,/api/branding/**,/api/campus/**,/api/curricula/**,/api/diary/**,/api/discipline/**,/api/edusys/**,/api/enquiries/**,/api/examinations/**,/api/holistic/**,/api/houses/**,/api/learning-materials/**,/api/learning-tasks/**,/api/lesson-plans/**,/api/merit-lists/**,/api/parent-groups/**,/api/placement/**,/api/ptm/**,/api/purchase-requests/**,/api/question-bank/**,/api/quizzes/**,/api/report-cards/**,/api/sections/**,/api/staff-attendance/**,/api/students/**,/api/submissions/**,/api/substitutions/**,/api/timetable-entries/**,/api/virtual-classrooms/**,/api/attendance-corrections/**,/api/leaves/**,/api/community/who-to-call/**,/api/frontend-logs,/api/check-out/**,/api/child-security/**,/api/community/leaders/**,/api/complaints/**,/api/courses/**,/api/facilities/**,/api/modules/**
 
         - id: workflow-service
           uri: ${WORKFLOW_SERVICE_URL:${CORE_SERVICE_URL:http://localhost:8081}}
@@ -263,7 +299,7 @@ spring:
         - id: analytics-service
           uri: ${ANALYTICS_SERVICE_URL:${CORE_SERVICE_URL:http://localhost:8081}}
           predicates:
-            - Path=/api/v1/analytics/**,/api/v2/analytics/**,/api/v3/analytics/**
+            - Path=/api/analytics/**,/api/v1/analytics/**,/api/v2/analytics/**,/api/v3/analytics/**
 
 gateway:
   rate-limit:

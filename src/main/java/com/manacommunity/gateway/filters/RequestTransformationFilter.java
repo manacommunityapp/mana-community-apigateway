@@ -6,6 +6,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
 import org.springframework.core.Ordered;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ServerWebExchange;
@@ -91,6 +92,12 @@ public class RequestTransformationFilter implements GlobalFilter, Ordered {
         String verifiedToken = exchange.getAttribute(GatewayConstants.ACCESS_TOKEN_ATTR);
         if (verifiedToken != null && !verifiedToken.isBlank()) {
             requestBuilder.header(HeaderConstants.AUTHORIZATION, HeaderConstants.BEARER_PREFIX + verifiedToken);
+        }
+
+        // Gateway CORS filter already validated the client Origin; strip it on downstream HTTP hops so
+        // internal microservices with narrower app.cors.allowed-origins lists do not return 403.
+        if (!"websocket".equalsIgnoreCase(exchange.getRequest().getHeaders().getUpgrade())) {
+            requestBuilder.headers(headers -> headers.remove(HttpHeaders.ORIGIN));
         }
 
         ServerHttpRequest transformedRequest = requestBuilder.build();

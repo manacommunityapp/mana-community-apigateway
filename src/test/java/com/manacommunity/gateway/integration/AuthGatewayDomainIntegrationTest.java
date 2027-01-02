@@ -182,13 +182,56 @@ public class AuthGatewayDomainIntegrationTest {
         // Token belongs to community-100 with SUPER_ADMIN role
         String superAdminToken = generateTestJwt("admin-1", "org-1", "community-100", List.of("ROLE_SUPER_ADMIN"));
 
-        // Super Admin requests community-200
+        // Super Admin requests community-200 (must pass security/authz and reach downstream/fallback, never 401 or 403)
         webTestClient.get()
                 .uri("/api/v1/finance/ledger")
                 .header(HeaderConstants.AUTHORIZATION, "Bearer " + superAdminToken)
                 .header(HeaderConstants.X_COMMUNITY_ID, "community-200")
                 .exchange()
-                .expectStatus().value(status -> assertThat(status).isNotEqualTo(403));
+                .expectStatus().value(status -> assertThat(status).isNotIn(401, 403));
+    }
+
+    @Test
+    @DisplayName("Cookie-authenticated web portal request passes gateway SecurityConfig when CSRF matches")
+    void testCookieAuthenticatedPortalRequestPassesSecurityConfig() {
+        String residentToken = generateTestJwt("resident-cookie-1", "org-1", "comm-100", List.of("RESIDENT"));
+
+        webTestClient.post()
+                .uri("/api/v1/finance/ledger")
+                .cookie("mana_access_token", residentToken)
+                .cookie("XSRF-TOKEN", "csrf-abc-123")
+                .header("X-XSRF-TOKEN", "csrf-abc-123")
+                .header(HeaderConstants.X_MANA_PORTAL, "resident")
+                .exchange()
+                .expectStatus().value(status -> assertThat(status).isNotIn(401, 403));
+    }
+
+    @org.springframework.boot.test.web.server.LocalServerPort
+    private int localPort;
+
+    @Test
+    @DisplayName("CORS preflight OPTIONS passes without token for all portal origins")
+    void testCorsPreflightOptionsAllowedWithoutToken() throws Exception {
+        var httpClient = java.net.http.HttpClient.newHttpClient();
+        var jdkReq = java.net.http.HttpRequest.newBuilder()
+                .uri(java.net.URI.create("http://localhost:" + localPort + "/api/v1/finance/ledger"))
+                .method("OPTIONS", java.net.http.HttpRequest.BodyPublishers.noBody())
+                .header("Origin", "http://localhost:5174")
+                .header("Access-Control-Request-Method", "POST")
+                .header("Access-Control-Request-Headers", "Authorization,X-Mana-Portal,X-Tenant-Id")
+                .build();
+        var jdkRes = httpClient.send(jdkReq, java.net.http.HttpResponse.BodyHandlers.ofString());
+        assertThat(jdkRes.statusCode()).as("JDK HttpClient status=%s headers=%s", jdkRes.statusCode(), jdkRes.headers().map()).isEqualTo(200);
+        assertThat(jdkRes.headers().firstValue("Access-Control-Allow-Origin")).contains("http://localhost:5174");
+    }
+
+    @Test
+    @DisplayName("Public auth endpoints such as /api/auth/public-key are permitted without token")
+    void testPublicAuthPublicKeyPermittedWithoutToken() {
+        webTestClient.get()
+                .uri("/api/auth/public-key")
+                .exchange()
+                .expectStatus().value(status -> assertThat(status).isNotIn(401, 403));
     }
 
     @Test

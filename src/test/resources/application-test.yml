@@ -10,7 +10,25 @@ spring:
       port: 6379
   cloud:
     gateway:
-      routes: []
+      routes:
+        - id: finance-service-test
+          uri: http://127.0.0.1:59999
+          predicates:
+            - Path=/api/v1/finance/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: defaultCircuitBreaker
+                fallbackUri: forward:/fallback/finance
+        - id: identity-service-test
+          uri: http://127.0.0.1:59999
+          predicates:
+            - Path=/api/auth/**,/api/v*/auth/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: identityCircuitBreaker
+                fallbackUri: forward:/fallback/identity
   security:
     oauth2:
       resourceserver:
@@ -26,8 +44,8 @@ gateway:
     audience: test-audience
   security:
     public-paths:
-      - /api/v*/auth/login
-      - /api/v*/auth/register
+      - /api/v*/auth/**
+      - /api/auth/**
       - /actuator/health
       - /swagger-ui/**
       - /v3/api-docs/**

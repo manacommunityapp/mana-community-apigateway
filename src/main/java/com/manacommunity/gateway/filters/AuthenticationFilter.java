@@ -15,6 +15,7 @@ import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
 import org.springframework.core.Ordered;
 import org.springframework.core.io.buffer.DataBuffer;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.server.reactive.ServerHttpResponse;
@@ -64,8 +65,8 @@ public class AuthenticationFilter implements GlobalFilter, Ordered {
             MDC.put("portal", portal.trim());
         }
 
-        // Skip authentication for public paths
-        if (isPublicPath(requestPath)) {
+        // Skip authentication for CORS preflight and public paths
+        if (exchange.getRequest().getMethod() == HttpMethod.OPTIONS || isPublicPath(requestPath)) {
             log.debug("Public path accessed: {}", requestPath);
             return chain.filter(exchange);
         }

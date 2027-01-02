@@ -46,19 +46,38 @@ spring:
       globalcors:
         cors-configurations:
           '[/**]':
-            allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:4200}
+            allowed-origin-patterns: ${CORS_ALLOWED_ORIGIN_PATTERNS:https://*.manacommunityhub.com,https://*.dev.manacommunityhub.com,http://localhost:*,http://127.0.0.1:*}
             allowed-methods: GET,POST,PUT,PATCH,DELETE,OPTIONS
             allowed-headers: "*"
-            exposed-headers: X-Correlation-Id,X-Request-Id,X-RateLimit-Remaining,X-RateLimit-Limit,X-RateLimit-Reset
+            exposed-headers: X-Correlation-Id,X-Request-Id,X-RateLimit-Remaining,X-RateLimit-Limit,X-RateLimit-Reset,Set-Cookie,traceparent
             allow-credentials: true
             max-age: 3600
 
       routes:
+        # ── Un-migrated Monolith Subpaths (must precede wildcard microservice routes) ─
+        - id: monolith-unmigrated-subpaths-core
+          uri: ${CORE_SERVICE_URL:http://core-service:8081}
+          predicates:
+            - Path=/api/finance/fee-structures,/api/finance/fee-structures/**,/api/finance/generate-campus-dues,/api/finance/scholarships/**,/api/finance/students/**,/api/auction,/api/auction/watch,/api/auction/watch/**,/api/auction/live/*/undo,/api/auction/live/*/requeue-unsold,/api/auction/live/*/history,/api/auction/live/*/reserve-pool,/api/auction/live/*/reset,/api/auction/live/bid/last,/api/auction/live/*/last-bid,/api/auction/live/sold/*/requeue,/api/auction/live/assign,/api/auction/live/*/withdraw,/api/auction/teams/*/leave,/api/auction/teams/*/dissolve,/api/auction/teams/*/all,/api/auction/teams/*/captain,/api/auction/teams/*/contacts,/api/auction/teams/*/branding,/api/auction/players/**,/api/sports-ops,/api/sports-ops/open-play/discover,/api/sports-ops/open-play/*/waitlist,/api/sports-ops/open-play/*/confirm-payment,/api/sports-ops/open-play/*/release-expired-holds,/api/sports-ops/open-play/*/leave,/api/sports/analytics,/api/sports/analytics/**,/api/sports/badge/**,/api/sports/badges,/api/sports/budgets,/api/sports/budgets/**,/api/sports/challenges,/api/sports/challenges/**,/api/sports/community-residents/**,/api/sports/dashboard/all,/api/sports/dashboard/completed-tournaments,/api/sports/dashboard/upcoming-events,/api/sports/dugout/**,/api/sports/events/batch/delete,/api/sports/events/batch/status,/api/sports/events/completed,/api/sports/events/registrations/batch,/api/sports/events/*/captain-nominations,/api/sports/events/*/external-forms,/api/sports/events/*/external-forms/**,/api/sports/events/*/feed-visibility,/api/sports/events/*/registration-details,/api/sports/events/by-uuid/*/registration-details,/api/sports/events/*/registration-status,/api/sports/external-forms/**,/api/sports/fan-picks,/api/sports/fan-picks/**,/api/sports/feed/**,/api/sports/karate/**,/api/sports/leaderboard,/api/sports/live-feed,/api/sports/matches,/api/sports/matches/**,/api/sports/partner-pool/**,/api/sports/partner-search,/api/sports/players/**,/api/sports/public/**,/api/sports/rankings,/api/sports/rankings/**,/api/sports/recent-completed,/api/sports/register-multi,/api/sports/register-others,/api/sports/register-team,/api/sports/registrations/partner-invitations,/api/sports/registrations/*/nominate-partner,/api/sports/registrations/*/partner-confirm,/api/sports/registrations/*/seed,/api/sports/streams/**,/api/sports/tournaments,/api/sports/tournaments/*/all-registrations,/api/sports/tournaments/*/feed-visibility,/api/sports/tournaments/*/other-contacts,/api/sports/tournaments/*/payments,/api/sports/tournaments/*/payments/**,/api/sports/tournaments/*/prizes,/api/sports/tournaments/community,/api/sports/tournaments/completed,/api/sports/trainer-bookings/**,/api/sports/trainer-slots,/api/sports/trainer-slots/**,/api/sports/trainers,/api/sports/trainers/**,/api/sports/unregister-multi,/api/sports/upcoming-feed,/api/sports/vendor/bookings,/api/sports/vendor/bookings/**,/api/sports/vendor/coaching/**,/api/sports/vendor/courts/**,/api/sports/vendor/dashboard/**,/api/sports/vendor/facilities,/api/sports/vendor/facilities/**,/api/sports/vendor/officials,/api/sports/vendor/officials/**,/api/tournament/*/advance-qualification,/api/tournament/*/leaderboard/generic,/api/tournament/*/leaderboard/generic/**,/api/tournament/*/matches/batch-reschedule,/api/tournament/*/publish-stages,/api/tournament/*/reserve-days,/api/tournament/*/schedule/dashboard,/api/tournament/*/schedule/history,/api/tournament/*/seed-knockout-async,/api/tournament/*/stages,/api/tournament/*/teams,/api/tournament/config/*/publish,/api/tournament/match/**,/api/tournament/matches/**,/api/tournament/reserve-days/**,/api/tournament/schedule/version/**,/api/tournament/stages/**,/api/tournament/tournaments,/api/tournaments/federated,/api/tournaments/*/federation,/api/tournaments/*/federation/**,/api/tournaments/*/other-contacts,/api/tournaments/*/payments,/api/tournaments/*/payments/**,/api/food/baskets,/api/food/baskets/**,/api/food/catering/**,/api/food/community-kitchens,/api/food/home-chefs,/api/food/loyalty/**,/api/food/meal-plans,/api/food/refunds/**,/api/food/slots,/api/food/slots/**,/api/v1/food/dining/reservations/**,/api/v1/food/pantry/**,/api/forum/posts,/api/forum/posts/**,/api/social/groups,/api/social/groups/**,/api/v1/social,/api/v1/social/groups,/api/v1/social/groups/**,/api/academy/attendance/check-in,/api/academy/certificates,/api/academy/checkout-options,/api/academy/my-enrollments,/api/academy/teaching/**,/api/health/admin/doctors/**,/api/health/ambulance/**,/api/health/doctor/**,/api/health/labs/**,/api/health/nurse-visits,/api/healthcare,/api/emergency/sos/**,/api/v1/emergency/evacuation/broadcast,/api/v1/emergency/sos/compact,/api/v1/emergency/sos/trigger,/api/commute/**,/api/mobility/school-bus/**,/api/events/budgets/**,/api/events/streams/live,/api/events/*/stream,/api/events/*/stream/**,/api/chat,/api/chat/**,/api/comm,/api/comm/**,/api/vendors,/api/vendors/master,/api/cpn/directory,/api/marketplace/settlements/mine,/api/media/upload,/api/offers/claims/**,/api/pets/mine,/api/safety/patrol/scan
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: defaultCircuitBreaker
+                fallbackUri: forward:/fallback/default
+            - name: Retry
+              args:
+                retries: 3
+                methods: GET
+                backoff:
+                  firstBackoff: 100ms
+                  maxBackoff: 500ms
+                  factor: 2
+
         # ── Identity / Auth Service ──────────────────────────────────
         - id: identity-service
           uri: ${IDENTITY_SERVICE_URL:http://identity-service:8083}
           predicates:
-            - Path=/api/v1/auth/**,/api/v2/auth/**,/api/v3/auth/**,/api/auth/**,/api/privacy/**,/api/kyc/**,/api/v1/privacy/**,/api/v1/kyc/**,/api/users/family-members/**
+            - Path=/api/v1/auth/**,/api/v2/auth/**,/api/v3/auth/**,/api/auth/**,/api/privacy/**,/api/kyc/**,/api/v1/privacy/**,/api/v1/kyc/**,/api/users/**,/api/family-members/**,/api/roles/**,/api/menu-permissions,/api/menu-permissions/**,/api/communities,/api/communities/**,/api/v1/communities/**,/api/community-modules,/api/community-modules/**,/api/profile,/api/profile/**,/api/otp/**,/api/admin/join-requests/**,/api/admin/sessions,/api/admin/sessions/**,/api/user/sessions,/api/user/sessions/**,/api/user/security-audit,/api/v1/workforce/access/**
           filters:
             - name: CircuitBreaker
               args:
@@ -115,7 +134,7 @@ spring:
         - id: finance-service
           uri: ${FINANCE_SERVICE_URL:http://finance-service:8086}
           predicates:
-            - Path=/api/v1/finance/**,/api/v2/finance/**,/api/v3/finance/**,/api/finance/**,/api/cfbos/**,/api/v1/cfbos/**
+            - Path=/api/v1/finance/**,/api/v2/finance/**,/api/v3/finance/**,/api/finance/**,/api/cfbos/**,/api/v1/cfbos/**,/api/billing,/api/billing/**,/api/expenses,/api/expenses/**,/api/compliance/**,/api/admin/ledger/**,/api/v1/split/**,/api/v1/bbps/**,/api/bbps/**,/api/v1/recharge/**,/api/recharge/**,/api/v1/gold/**,/api/v1/mf/**,/api/v1/loans/**,/api/v1/fd/**
           filters:
             - name: CircuitBreaker
               args:
@@ -134,7 +153,7 @@ spring:
         - id: payment-service
           uri: ${PAYMENT_SERVICE_URL:http://payment-service:8087}
           predicates:
-            - Path=/api/v1/payment/**,/api/v1/payments/**,/api/v2/payments/**,/api/v3/payments/**,/api/payments/**
+            - Path=/api/v1/payment/**,/api/v1/payments/**,/api/v2/payments/**,/api/v3/payments/**,/api/payments/**,/api/admin/payment-config,/api/admin/payments/**,/api/community/payment-settings/**
           filters:
             - name: CircuitBreaker
               args:
@@ -187,11 +206,23 @@ spring:
                   maxBackoff: 500ms
                   factor: 2
 
+        # ── Unmigrated DELETE /api/tournament/config/{id} (must precede sports-service) ──
+        - id: tournament-config-delete-core
+          uri: ${CORE_SERVICE_URL:http://core-service:8081}
+          predicates:
+            - Path=/api/tournament/config/*
+            - Method=DELETE
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: defaultCircuitBreaker
+                fallbackUri: forward:/fallback/default
+
         # ── Sports Service ───────────────────────────────────────────
         - id: sports-service
           uri: ${SPORTS_SERVICE_URL:http://sports-service:8082}
           predicates:
-            - Path=/api/v1/sports/**,/api/v2/sports/**,/api/v3/sports/**,/api/sports/**,/api/v1/tournaments/**,/api/tournaments/**,/api/v1/auction/**,/api/auction/**
+            - Path=/api/v1/sports/**,/api/v2/sports/**,/api/v3/sports/**,/api/sports/**,/api/v1/tournaments/**,/api/tournaments/**,/api/tournament/**,/api/v1/auction/**,/api/auction/**,/api/venues/**,/api/player-categories/**,/api/sports-ops/**,/api/v1/sports-ops/**
           filters:
             - name: CircuitBreaker
               args:
@@ -263,11 +294,11 @@ spring:
                   maxBackoff: 500ms
                   factor: 2
 
-        # ── Travel / Mobility / Vehicles Service ─────────────────────
-        - id: travel-service
-          uri: ${TRAVEL_SERVICE_URL:http://travel-service:8097}
+        # ── Parking Service ──────────────────────────────────────────
+        - id: parking-service
+          uri: ${PARKING_SERVICE_URL:http://parking-service:8100}
           predicates:
-            - Path=/api/v1/travel/**,/api/v2/travel/**,/api/v3/travel/**,/api/travel/**,/api/v1/trips/**,/api/v2/trips/**,/api/v3/trips/**,/api/trips/**,/api/v1/mobility/**,/api/mobility/**,/api/v1/vehicles/**,/api/vehicles/**,/api/v1/resident/vehicles/**,/api/resident/vehicles/**
+            - Path=/api/parking/**,/parking/**,/api/v1/parking/**,/api/v2/parking/**,/api/v3/parking/**,/api/parking-ev,/api/parking-ev/**,/api/vehicles/stickers,/api/vehicles/stickers/**
           filters:
             - name: CircuitBreaker
               args:
@@ -282,11 +313,11 @@ spring:
                   maxBackoff: 500ms
                   factor: 2
 
-        # ── Parking Service ──────────────────────────────────────────
-        - id: parking-service
-          uri: ${PARKING_SERVICE_URL:http://parking-service:8100}
+        # ── Travel / Mobility / Vehicles Service ─────────────────────
+        - id: travel-service
+          uri: ${TRAVEL_SERVICE_URL:http://travel-service:8097}
           predicates:
-            - Path=/api/parking/**,/parking/**,/api/v1/parking/**,/api/v2/parking/**,/api/v3/parking/**
+            - Path=/api/v1/travel/**,/api/v2/travel/**,/api/v3/travel/**,/api/travel/**,/api/v1/trips/**,/api/v2/trips/**,/api/v3/trips/**,/api/trips/**,/api/v1/mobility/**,/api/mobility/**,/api/v1/vehicles/**,/api/vehicles/**,/api/v1/resident/vehicles/**,/api/resident/vehicles/**,/api/v1/commute/**,/api/commute/**,/api/v1/flights/**
           filters:
             - name: CircuitBreaker
               args:
@@ -319,6 +350,17 @@ spring:
                   firstBackoff: 100ms
                   maxBackoff: 500ms
                   factor: 2
+
+        # ── Intercom Matrix Core Fallback (must precede notification-service) ──
+        - id: notifications-matrix-core-service
+          uri: ${CORE_SERVICE_URL:http://core-service:8081}
+          predicates:
+            - Path=/api/notifications/matrix/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: defaultCircuitBreaker
+                fallbackUri: forward:/fallback/default
 
         # ── Notification Service ─────────────────────────────────────
         - id: notification-service
@@ -400,7 +442,7 @@ spring:
         - id: analytics-service
           uri: ${ANALYTICS_SERVICE_URL:${CORE_SERVICE_URL:http://core-service:8081}}
           predicates:
-            - Path=/api/v1/analytics/**,/api/v2/analytics/**,/api/v3/analytics/**
+            - Path=/api/analytics/**,/api/v1/analytics/**,/api/v2/analytics/**,/api/v3/analytics/**
           filters:
             - name: CircuitBreaker
               args:
@@ -476,7 +518,7 @@ spring:
         - id: personal-finance-service
           uri: ${PERSONAL_FINANCE_SERVICE_URL:http://personal-finance-service:8107}
           predicates:
-            - Path=/api/v1/personal-finance/**,/api/v2/personal-finance/**,/api/v3/personal-finance/**,/api/personal-finance/**
+            - Path=/api/v1/personal-finance/**,/api/v2/personal-finance/**,/api/v3/personal-finance/**,/api/personal-finance/**,/personal-finance/**,/api/khata/**
           filters:
             - name: CircuitBreaker
               args:
@@ -495,7 +537,7 @@ spring:
         - id: professional-network-service
           uri: ${PROFESSIONAL_NETWORK_SERVICE_URL:http://professional-network-service:8091}
           predicates:
-            - Path=/api/v1/professional-network/**,/api/v2/professional-network/**,/api/v3/professional-network/**,/api/professional-network/**,/api/v1/network/**,/api/network/**
+            - Path=/api/v1/professional-network/**,/api/v2/professional-network/**,/api/v3/professional-network/**,/api/professional-network/**,/api/v1/network/**,/api/network/**,/api/v1/cpn/**,/api/cpn/**
           filters:
             - name: CircuitBreaker
               args:
@@ -647,7 +689,7 @@ spring:
         - id: services-platform-service
           uri: ${SERVICES_PLATFORM_SERVICE_URL:http://services-platform-service:8104}
           predicates:
-            - Path=/api/v1/services-platform/**,/api/v2/services-platform/**,/api/v3/services-platform/**,/api/services-platform/**,/api/v1/home-ops/**,/api/home-ops/**
+            - Path=/api/v1/services-platform/**,/api/v2/services-platform/**,/api/v3/services-platform/**,/api/services-platform/**,/api/v1/home-ops/**,/api/home-ops/**,/api/polls/**,/api/community/directory/**,/api/email/templates/**,/api/email/themes/**
           filters:
             - name: CircuitBreaker
               args:
@@ -666,7 +708,7 @@ spring:
         - id: governance-service
           uri: ${GOVERNANCE_SERVICE_URL:http://governance-service:8103}
           predicates:
-            - Path=/api/v1/governance/**,/api/v2/governance/**,/api/v3/governance/**,/api/governance/**
+            - Path=/api/v1/governance/**,/api/v2/governance/**,/api/v3/governance/**,/api/governance/**,/api/surveys,/api/surveys/**,/api/community/committee-groups,/api/community/committee-groups/**
           filters:
             - name: CircuitBreaker
               args:
@@ -685,7 +727,7 @@ spring:
         - id: wallet-service
           uri: ${WALLET_SERVICE_URL:http://wallet-service:8094}
           predicates:
-            - Path=/api/v1/wallet/**,/api/v2/wallet/**,/api/v3/wallet/**,/api/wallet/**
+            - Path=/api/v1/wallet/**,/api/v2/wallet/**,/api/v3/wallet/**,/api/wallet/**,/api/v1/mana-pay/**
           filters:
             - name: CircuitBreaker
               args:
@@ -723,7 +765,7 @@ spring:
         - id: helpdesk-service
           uri: ${HELPDESK_SERVICE_URL:http://helpdesk-service:8098}
           predicates:
-            - Path=/api/v1/helpdesk/**,/api/v2/helpdesk/**,/api/v3/helpdesk/**,/api/helpdesk/**
+            - Path=/api/v1/helpdesk/**,/api/v2/helpdesk/**,/api/v3/helpdesk/**,/api/helpdesk/**,/api/helpdesk-setup,/api/helpdesk-setup/**,/api/v1/helpdesk-setup/**,/api/helpdesk-sla,/api/helpdesk-sla/**,/api/v1/helpdesk-sla/**
           filters:
             - name: CircuitBreaker
               args:
@@ -738,11 +780,22 @@ spring:
                   maxBackoff: 500ms
                   factor: 2
 
+        # ── Vendor Commerce & GST Core Fallback (must precede vendor-service) ──
+        - id: vendor-commerce-core-service
+          uri: ${CORE_SERVICE_URL:http://core-service:8081}
+          predicates:
+            - Path=/api/vendor/commerce/**,/api/vendor/gst/**,/api/v1/commerce/**,/api/commerce/**,/api/v1/shipments/**,/api/v1/partners/**,/api/v1/express-delivery/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: defaultCircuitBreaker
+                fallbackUri: forward:/fallback/default
+
         # ── Vendor Service ───────────────────────────────────────────
         - id: vendor-service
           uri: ${VENDOR_SERVICE_URL:http://vendor-service:8090}
           predicates:
-            - Path=/api/v1/vendor/**,/api/v2/vendor/**,/api/v3/vendor/**,/api/vendor/**,/api/v1/vendors/**,/api/vendors/**
+            - Path=/api/v1/vendor/**,/api/v2/vendor/**,/api/v3/vendor/**,/api/vendor/**,/api/v1/vendors/**,/api/vendors/**,/api/vms/**,/api/v1/vms/**
           filters:
             - name: CircuitBreaker
               args:
@@ -772,7 +825,7 @@ spring:
         - id: social-service
           uri: ${SOCIAL_SERVICE_URL:http://social-service:8092}
           predicates:
-            - Path=/api/v1/social/**,/api/v2/social/**,/api/v3/social/**,/api/social/**,/api/v1/forum/**,/api/forum/**,/api/v1/notices/**,/api/notices/**,/api/v1/kitty-party/**,/api/kitty-party/**
+            - Path=/api/v1/social/**,/api/v2/social/**,/api/v3/social/**,/api/social/**,/api/v1/forum/**,/api/forum/**,/api/v1/notices/**,/api/notices/**,/api/v1/kitty-party/**,/api/kitty-party/**,/api/posts/**,/api/groups/**,/api/engagement/**,/api/v1/kitty-circles/**,/api/v1/kitty-events/**,/api/v1/kitty-expenses/**,/api/v1/kitty-games/**,/api/v1/kitty-ledger/**,/api/v1/kitty-posts/**
           filters:
             - name: CircuitBreaker
               args:
@@ -810,7 +863,7 @@ spring:
         - id: ai-service
           uri: ${AI_SERVICE_URL:http://ai-concierge:8090}
           predicates:
-            - Path=/api/v1/ai/**,/api/v2/ai/**,/api/v3/ai/**
+            - Path=/api/v1/ai/**,/api/v2/ai/**,/api/v3/ai/**,/api/ai/**
           filters:
             - name: CircuitBreaker
               args:
@@ -886,7 +939,7 @@ spring:
         - id: operations-service
           uri: ${OPERATIONS_SERVICE_URL:http://operations-service:8116}
           predicates:
-            - Path=/api/v1/operations/**,/api/v2/operations/**,/api/operations/**,/api/v1/mw/**,/api/v2/mw/**,/api/mw/**,/api/community/ops/**,/api/community/*/ops/**,/api/community-manager/**,/api/v1/communityops/**,/api/communityops/**
+            - Path=/api/v1/operations/**,/api/v2/operations/**,/api/operations/**,/api/v1/mw/**,/api/v2/mw/**,/api/mw/**,/api/community/ops/**,/api/community/*/ops/**,/api/community-manager/**,/api/community/manager/**,/api/v1/communityops/**,/api/communityops/**,/api/move-requests/**,/api/parcels/**,/api/ops/**,/api/assets/**,/api/digital-pass/**,/api/watchlist/**
           filters:
             - name: CircuitBreaker
               args:
@@ -905,7 +958,7 @@ spring:
         - id: iot-service
           uri: ${IOT_SERVICE_URL:http://iot-service:8117}
           predicates:
-            - Path=/api/v1/iot/**,/api/v2/iot/**,/api/v3/iot/**,/api/iot/**,/api/v1/devices/**,/api/devices/**,/api/api/v1/iot/meters/**,/iot/meters/**
+            - Path=/api/v1/iot/**,/api/v2/iot/**,/api/v3/iot/**,/api/iot/**,/api/v1/devices/**,/api/devices/**,/api/smart-devices/**,/api/v1/smart-devices/**,/api/iot-edge/**,/api/v1/iot-edge/**,/api/meters/mine,/api/meters/mine/**,/api/v1/iot/meters/**,/iot/meters/**,/api/utility-meter-test/**
           filters:
             - name: CircuitBreaker
               args:
@@ -924,7 +977,7 @@ spring:
         - id: cpos-crm-core-service
           uri: ${CORE_SERVICE_URL:http://core-service:8081}
           predicates:
-            - Path=/api/v1/cpos/crm/**,/api/cpos/leases/**,/api/cpos/properties/mine,/api/cpos/nocs,/api/cpos/nocs/**,/api/cpos/finance,/api/cpos/documents,/api/cpos/ai-insights,/api/cpos/units,/api/cpos/towers/summary,/api/cpos/tenants/kyc,/api/cpos/tenants/kyc/**
+            - Path=/api/cpos/crm,/api/cpos/crm/**,/api/v1/cpos/crm/**,/api/v1/cpos/ai-platform,/api/v1/cpos/ai-platform/**,/api/cpos/leases/**,/api/cpos/properties/mine,/api/cpos/nocs,/api/cpos/nocs/**,/api/cpos/finance,/api/cpos/documents,/api/cpos/ai-insights,/api/cpos/units,/api/cpos/towers/summary,/api/cpos/tenants/kyc,/api/cpos/tenants/kyc/**
           filters:
             - name: CircuitBreaker
               args:
@@ -979,11 +1032,17 @@ spring:
                 name: defaultCircuitBreaker
                 fallbackUri: forward:/fallback/default
 
+        # ── WebSocket / STOMP Service ────────────────────────────────
+        - id: websocket-service
+          uri: ${WS_SERVICE_URL:ws://core-service:8081}
+          predicates:
+            - Path=/ws/**
+
         # ── Core Monolith Domain Routes ───────────────────────────────
         - id: core-monolith-domains
           uri: ${CORE_SERVICE_URL:http://core-service:8081}
           predicates:
-            - Path=/api/retail/**,/api/v1/retail/**,/api/education/**,/api/v1/education/**,/api/school-bus/**,/api/v1/school-bus/**,/api/tenancy/**,/api/v1/tenancy/**,/api/builder-handover/**,/api/v1/builder-handover/**,/api/clubhouse/**,/api/v1/clubhouse/**,/api/asset-audit/**,/api/v1/asset-audit/**,/api/projects/**,/api/v1/projects/**,/api/procurement/**,/api/v1/procurement/**,/api/adtech/**,/api/v1/adtech/**,/api/v1/access/**,/api/cctv/**,/api/v1/cctv/**,/api/calendar/**,/api/v1/calendar/**,/api/fit-profile/**,/api/v1/fit-profile/**,/api/daily-help/**,/api/households/**,/api/intercom/**,/api/notifications/matrix/**,/api/v1/me/**,/api/sports-ops/**,/api/v1/bbps/**,/api/bbps/**,/api/v1/recharge/**,/api/recharge/**,/api/service-platform/**,/api/v1/mana-pay/**,/api/v1/gold/**,/api/v1/split/**,/api/v1/mf/**,/api/v1/loans/**
+            - Path=/api/retail/**,/api/v1/retail/**,/api/education/**,/api/v1/education/**,/api/school-bus/**,/api/v1/school-bus/**,/api/tenancy/**,/api/v1/tenancy/**,/api/builder-handover/**,/api/v1/builder-handover/**,/api/clubhouse/**,/api/v1/clubhouse/**,/api/asset-audit/**,/api/v1/asset-audit/**,/api/projects/**,/api/v1/projects/**,/api/procurement/**,/api/v1/procurement/**,/api/procurement-hub/**,/api/adtech/**,/api/v1/adtech/**,/api/v1/access/**,/api/access/**,/api/access-requests/**,/api/access-reviews/**,/api/temporary-roles/**,/api/v1/rbac/**,/api/cctv/**,/api/v1/cctv/**,/api/calendar/**,/api/v1/calendar/**,/api/fit-profile/**,/api/v1/fit-profile/**,/api/daily-help/**,/api/households/**,/api/intercom/**,/api/notifications/matrix/**,/api/v1/me/**,/api/service-platform/**,/api/v1/service-platform/**,/api/v1/movies/**,/api/v1/experiences/**,/api/admin/**,/api/v1/admin/**,/api/platform/**,/api/v1/platform/**,/api/v1/release/**,/api/v1/integrations/**,/api/v1/ops/**,/api/forensics/**,/api/finops/**,/api/recovery/**,/api/recovery-bin/**,/api/data-rights/**,/api/guards/**,/api/guard/**,/api/security/**,/api/members/**,/api/amc/**,/api/amenity-access/**,/api/auctions/**,/api/automation/**,/api/v1/generator-maintenance/**,/api/v1/water-maintenance/**,/api/inventory/**,/api/accounting/**,/api/subscription/**,/api/v1/organizations/**,/api/jewellery/**,/api/vehicle-care/**,/api/verification/**,/api/vouchers/**,/api/email/**,/api/files/**,/api/insights/**,/api/cricheroes/**,/api/v1/federation/**,/api/v1/edge/**,/api/v1/risk-network/**,/api/v1/inter-community/**,/api/explore/**,/api/documents/**,/api/addresses/**,/api/fulfillment/**,/api/community-listings/**,/api/promotions/**,/api/v1/capacity/**,/api/academic-years/**,/api/admission-followups/**,/api/admission-tests/**,/api/admissions/**,/api/branches/**,/api/branding/**,/api/campus/**,/api/curricula/**,/api/diary/**,/api/discipline/**,/api/edusys/**,/api/enquiries/**,/api/examinations/**,/api/holistic/**,/api/houses/**,/api/learning-materials/**,/api/learning-tasks/**,/api/lesson-plans/**,/api/merit-lists/**,/api/parent-groups/**,/api/placement/**,/api/ptm/**,/api/purchase-requests/**,/api/question-bank/**,/api/quizzes/**,/api/report-cards/**,/api/sections/**,/api/staff-attendance/**,/api/students/**,/api/submissions/**,/api/substitutions/**,/api/timetable-entries/**,/api/virtual-classrooms/**,/api/attendance-corrections/**,/api/leaves/**,/api/community/who-to-call/**,/api/frontend-logs,/api/check-out/**,/api/child-security/**,/api/community/leaders/**,/api/complaints/**,/api/courses/**,/api/facilities/**,/api/modules/**
           filters:
             - name: CircuitBreaker
               args:
@@ -1002,40 +1061,65 @@ gateway:
   # ── Public endpoints (no auth required) ────────────────────────────
   security:
     public-paths:
-      - /api/v*/auth/login
-      - /api/auth/login
-      - /api/v*/auth/register
-      - /api/auth/register
-      - /api/v*/auth/forgot-password
-      - /api/auth/forgot-password
-      - /api/v*/auth/reset-password
-      - /api/auth/reset-password
-      - /api/v*/auth/verify-email
-      - /api/auth/verify-email
-      - /api/v*/auth/verify-otp
-      - /api/auth/verify-otp
+      - /api/v*/auth/**
+      - /api/auth/**
       - /api/otp/**
-      - /api/v*/auth/refresh-token
-      - /api/auth/refresh
-      - /api/v*/auth/oauth2/**
-      - /api/auth/oauth2/**
+      - /api/public/**
+      - /api/v*/public/**
+      - /api/education/public/**
+      - /api/v*/education/public/**
+      - /api/education/institutions/*/campus/device-events
+      - /api/communities
+      - /api/communities/public/**
+      - /api/communities/lookup
+      - /api/communities/check-unit
+      - /api/communities/*
+      - /api/communities/*/blocks
+      - /api/v*/communities/*/blocks
       - /api/v*/payment/webhooks/**
       - /api/v*/payments/webhooks/**
       - /api/payments/webhooks/**
+      - /api/payments/razorpay/webhook
+      - /api/finance/webhooks/**
       - /api/v*/insurance/webhooks/**
       - /api/insurance/webhooks/**
       - /api/v*/notifications/webhooks/**
       - /api/notifications/webhooks/**
+      - /api/healthguard/wearables/providers/fitbit/webhook
+      - /api/v1/integrations/exotel/webhook/**
+      - /api/v1/partners/delivery/notify
+      - /api/v1/partners/delivery/express-entry
+      - /api/v1/partners/delivery/express-entry/batch
       - /api/v*/mw/jobs
       - /api/v*/mw/pool/browse
       - /api/v*/mw/passport/{userId:[0-9]+}
       - /api/v1/cpos/crm/leads/inbound
-      - /api/public/v1/explore
-      - /api/public/v1/explore/**
       - /api/v*/search/discover
       - /api/search/discover
-      - /api/education/public/**
-      - /api/v*/education/public/**
+      - /api/health/providers/**
+      - /api/health/specialties/**
+      - /api/v*/devices/status
+      - /api/v*/devices/display/feed
+      - /api/v1/fresh/cities
+      - /api/v1/fresh/service-zones
+      - /api/v1/fresh/serviceability
+      - /api/v1/fresh/products
+      - /api/v1/fresh/products/**
+      - /api/fresh/products
+      - /api/fresh/products/**
+      - /api/v*/fresh-kitchen/**
+      - /api/fresh-kitchen/**
+      - /api/v*/wellness-basket/plans
+      - /api/wellness-basket/plans
+      - /api/sports/public/**
+      - /api/sports/events/by-uuid/**
+      - /api/sports/external-forms/public/**
+      - /api/integrations/google/forms/**
+      - /api/analytics/events
+      - /api/v*/analytics/events
+      - /api/frontend-logs
+      - /api/email/templates/assets/**
+      - /ws/**
       - /actuator/health
       - /actuator/info
       - /actuator/prometheus
@@ -1044,6 +1128,7 @@ gateway:
       - /v3/api-docs/**
       - /webjars/**
       - /fallback/**
+      - /gateway/health
       - /gateway/routes/readiness
     role-mappings:
       "/gateway/routes/**":
